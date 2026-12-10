@@ -218,6 +218,10 @@ body:not(.p-overflow-hidden) .p-drawer-mask {
   height: 1.25rem !important;
 }
 
+.p-autocomplete .p-overlay {
+  max-width: 100%;
+}
+
 .p-select .p-select-dropdown {
   width: 3rem !important;
   min-width: 3rem !important;
