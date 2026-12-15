@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { ImageModule } from 'primeng/image';
 import { TagModule } from 'primeng/tag';
+import { buildApiFileUrl } from '@shared/utils/api-file-url';
 
 @Component({
   selector: 'app-product-detail-dialog',
@@ -18,10 +19,11 @@ export class ProductDetailDialogComponent {
   readonly product = input<PortalProduct | null>(null);
 
   buildPhotoUrl(photo: string | null): string | null {
-    return photo ? `/api/files/${photo}` : null;
+    return buildApiFileUrl(photo);
   }
 
   stockLabel(stock: number): string {
-    return stock > 0 ? `${stock} unidades` : 'Agotado';
+    if (stock <= 0) return 'Agotado';
+    return stock === 1 ? '1 unidad' : `${stock} unidades`;
   }
 }

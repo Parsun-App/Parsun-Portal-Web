@@ -26,6 +26,7 @@ import { ProductDetailDialogComponent } from '@features/products/components/prod
 import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
 import { environment } from '@env/environment';
 import { PORTAL_MODULE_COLORS } from '@shared/utils/module-colors';
+import { buildApiFileUrl } from '@shared/utils/api-file-url';
 
 type ViewMode = 'table' | 'grid';
 
@@ -115,8 +116,12 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
   };
 
   buildPhotoUrl(photo: string | null): string | null {
-    if (!photo) return null;
-    return `/api/files/${photo}`;
+    return buildApiFileUrl(photo);
+  }
+
+  stockLabel(stock: number): string {
+    if (stock <= 0) return 'Agotado';
+    return stock === 1 ? '1 unidad' : `${stock} unidades`;
   }
 
   toggleView(): void {

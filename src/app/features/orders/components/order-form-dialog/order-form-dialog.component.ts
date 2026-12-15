@@ -8,6 +8,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { buildApiFileUrl } from '@shared/utils/api-file-url';
 
 export interface OrderFormLine {
   product: PortalProduct | null;
@@ -61,6 +62,6 @@ export class OrderFormDialogComponent {
   readonly submitted = output<void>();
 
   buildPhotoUrl(photo: string | null): string | null {
-    return photo ? `/api/files/${photo}` : null;
+    return buildApiFileUrl(photo);
   }
 }

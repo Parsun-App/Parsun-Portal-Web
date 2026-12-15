@@ -25,6 +25,7 @@ import { getStatusLabel } from '@shared/utils/status-labels';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { MetricCardComponent } from '@shared/components/ui';
 import { PORTAL_MODULE_COLORS } from '@shared/utils/module-colors';
+import { FileDownloadService } from '@core/platform/file-download.service';
 
 type Severity = 'info' | 'success' | 'warn' | 'danger' | 'secondary' | 'contrast';
 
@@ -72,6 +73,7 @@ export class DashboardPageComponent implements OnInit {
   readonly quotesService = inject(QuotesService);
   readonly ordersService = inject(OrdersService);
   private readonly productsApi = inject(ProductsApiService);
+  private readonly fileDownload = inject(FileDownloadService);
 
   ngOnInit(): void {
     this.dashboardService.load();
@@ -140,13 +142,9 @@ export class DashboardPageComponent implements OnInit {
     this.downloadingCatalog.set(true);
     this.productsApi.downloadCatalogPdf().subscribe({
       next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'catalogo-comercial.pdf';
-        a.click();
-        window.URL.revokeObjectURL(url);
-        this.downloadingCatalog.set(false);
+        void this.fileDownload.download(blob, 'catalogo-comercial.pdf').finally(() => {
+          this.downloadingCatalog.set(false);
+        });
       },
       error: () => this.downloadingCatalog.set(false),
     });

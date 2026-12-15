@@ -158,6 +158,12 @@ describe('ProductsPageComponent', () => {
     expect(text).toContain('8');
   });
 
+  it('should label available stock with singular and plural units', () => {
+    expect(component.stockLabel(1)).toBe('1 unidad');
+    expect(component.stockLabel(8)).toBe('8 unidades');
+    expect(component.stockLabel(0)).toBe('Agotado');
+  });
+
   it('should toggle between table and grid views', () => {
     expect(component.viewMode()).toBe('grid');
     component.toggleView();

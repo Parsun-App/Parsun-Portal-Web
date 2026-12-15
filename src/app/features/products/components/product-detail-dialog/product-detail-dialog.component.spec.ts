@@ -29,6 +29,8 @@ describe('ProductDetailDialogComponent', () => {
     ));
   it('labels available stock as units', () =>
     expect(fixture.componentInstance.stockLabel(8)).toBe('8 unidades'));
+  it('labels single stock as one unit', () =>
+    expect(fixture.componentInstance.stockLabel(1)).toBe('1 unidad'));
   it('labels zero stock as sold out', () =>
     expect(fixture.componentInstance.stockLabel(0)).toBe('Agotado'));
 });

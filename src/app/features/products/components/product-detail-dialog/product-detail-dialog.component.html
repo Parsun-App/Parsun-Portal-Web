@@ -1,13 +1,13 @@
 <p-dialog
   [(visible)]="visible"
-  [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }"
+  [style]="{ width: 'min(34rem, calc(100vw - 1.5rem))' }"
   [modal]="true"
   [closable]="true"
   [draggable]="false"
   styleClass="portal-detail-dialog"
 >
   <ng-template pTemplate="header">
-    <div class="flex items-center gap-3">
+    <div class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
         style="background: rgba(37, 99, 235, 0.12); color: #2563eb"
@@ -15,7 +15,9 @@
         <i class="pi pi-box text-lg"></i>
       </span>
       <div class="min-w-0">
-        <h2 class="truncate text-lg font-semibold text-surface-900 dark:text-surface-100">
+        <h2
+          class="line-clamp-2 break-words text-base font-semibold text-surface-900 dark:text-surface-100 sm:text-lg"
+        >
           {{ product()?.name }}
         </h2>
         <p class="text-xs text-surface-500">Detalle del producto</p>
@@ -57,7 +59,7 @@
           <span class="text-[11px] font-semibold uppercase tracking-wide text-surface-400"
             >Categoría</span
           >
-          <p class="mt-1.5 text-sm text-surface-800 dark:text-surface-100">
+          <p class="mt-1.5 break-words text-sm text-surface-800 dark:text-surface-100">
             {{ item.categoryName }}
           </p>
         </div>
