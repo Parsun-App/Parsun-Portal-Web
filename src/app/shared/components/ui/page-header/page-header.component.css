@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 1rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--p-primary-color) 6%, var(--p-content-background)),
+    var(--p-content-background) 70%
+  );
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.page-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--p-primary-color) 55%, transparent);
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .page-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .page-header-actions {
+    width: 100%;
+  }
+
+  .page-header-actions ::ng-deep button.p-button {
+    width: 100%;
+  }
+}

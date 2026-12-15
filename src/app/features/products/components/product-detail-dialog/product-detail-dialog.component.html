@@ -1,7 +1,9 @@
 <p-dialog
+  [focusOnShow]="false"
   [(visible)]="visible"
   [style]="{ width: 'min(34rem, calc(100vw - 1.5rem))' }"
   [modal]="true"
+  [appendTo]="'body'"
   [closable]="true"
   [draggable]="false"
   styleClass="portal-detail-dialog"

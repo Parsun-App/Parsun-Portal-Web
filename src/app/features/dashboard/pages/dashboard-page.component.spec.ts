@@ -109,6 +109,35 @@ describe('DashboardPageComponent', () => {
     expect(pendingCard.textContent).toContain('$400.00');
   });
 
+  it('should render recent activity references and numbers in the mobile layout', () => {
+    component.dashboard.set({
+      ...PORTAL_DASHBOARD,
+      recentActivity: [
+        {
+          type: 'INVOICE',
+          number: 'F-000123',
+          reference: 'REF-AB-77',
+          date: '2026-12-10',
+          status: 'PENDING_PAYMENT',
+          amount: 380.5,
+        },
+        {
+          type: 'PAYMENT',
+          number: 'C-000099',
+          date: '2026-12-08',
+          status: 'APPROVED',
+          amount: 96.39,
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('REF-AB-77');
+    expect(text).toContain('F-000123');
+    expect(text).toContain('C-000099');
+  });
+
   it('should display the full pending amount in the template', () => {
     component.dashboard.set({ ...PORTAL_DASHBOARD, pendingAmount: 1200 });
     fixture.detectChanges();

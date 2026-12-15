@@ -8,7 +8,105 @@
 @import 'primeicons/primeicons.css';
 @variant dark (.my-app-dark &);
 
+@media (max-width: 639px) {
+  .p-dialog.portal-detail-dialog,
+  .p-dialog.portal-form-dialog {
+    max-height: calc(100dvh - 1.5rem);
+    border-radius: 1.25rem;
+  }
+
+  .portal-detail-dialog .p-dialog-header,
+  .portal-form-dialog .p-dialog-header {
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  .portal-detail-dialog .p-dialog-content,
+  .portal-form-dialog .p-dialog-content {
+    padding: 0.875rem 1rem 1rem;
+  }
+
+  .portal-detail-dialog .p-dialog-footer,
+  .portal-form-dialog .p-dialog-footer {
+    padding: 0.875rem 1rem calc(0.875rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--p-content-border-color);
+    background: var(--p-content-background);
+  }
+}
+
+.p-popover {
+  position: absolute !important;
+}
+
 @media (max-width: 767px) {
+  .p-paginator {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0.5rem;
+    border: 0;
+    background: transparent;
+    font-size: 0.8125rem;
+  }
+
+  .p-paginator .p-paginator-first,
+  .p-paginator .p-paginator-last {
+    display: none;
+  }
+
+  .p-paginator .p-paginator-prev,
+  .p-paginator .p-paginator-next,
+  .p-paginator .p-paginator-pages .p-paginator-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--p-text-muted-color);
+    font-weight: 500;
+  }
+
+  .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color, #ffffff);
+    font-weight: 600;
+  }
+
+  .p-paginator .p-paginator-prev:not(.p-disabled):hover,
+  .p-paginator .p-paginator-next:not(.p-disabled):hover,
+  .p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover {
+    background: var(--p-content-hover-background);
+    color: var(--p-text-color);
+  }
+
+  .p-paginator .p-paginator-rpp-dropdown {
+    margin-left: 0.25rem;
+  }
+
+  .p-paginator .p-paginator-rpp-dropdown .p-select {
+    height: 2rem;
+    min-height: 0;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .p-paginator .p-paginator-rpp-dropdown .p-select-label {
+    padding: 0 0.5rem;
+    line-height: 2rem;
+    font-size: 0.8125rem;
+  }
+
+  .p-paginator .p-paginator-rpp-dropdown .p-select-dropdown {
+    width: 1.5rem;
+    padding: 0;
+  }
+
   .p-popover.mobile-centered-popover {
     left: 50% !important;
     right: auto !important;

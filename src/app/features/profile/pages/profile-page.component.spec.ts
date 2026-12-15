@@ -83,6 +83,13 @@ describe('ProfilePageComponent', () => {
     expect(text).toContain('Inversiones Global S.A.');
   });
 
+  it('should not render payment type or customer type fields', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).not.toContain('Tipo de Pago');
+    expect(text).not.toContain('CREDIT');
+    expect(text).not.toContain('JURIDICO');
+  });
+
   it('should render the fallback empty state when the profile is not loaded', () => {
     serviceMock.profile.set(null);
     fixture.detectChanges();

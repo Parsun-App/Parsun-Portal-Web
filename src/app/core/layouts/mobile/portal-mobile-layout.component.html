@@ -59,7 +59,7 @@
   </div>
 </p-popover>
 
-<ion-content id="portal-mobile-content">
+<ion-content id="portal-mobile-content" [scrollEvents]="true" (ionScroll)="onContentScroll()">
   <div class="mobile-page">
     <router-outlet />
   </div>

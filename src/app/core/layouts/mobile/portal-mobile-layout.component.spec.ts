@@ -50,13 +50,14 @@ describe('MobilePortalLayoutComponent', () => {
     });
   });
 
-  it('exposes five bottom tabs without the side menu', () => {
+  it('exposes six bottom tabs including quotes without the side menu', () => {
     const fixture = TestBed.createComponent(MobilePortalLayoutComponent).componentInstance;
 
-    expect(fixture.bottomNavItems.length).toBe(5);
+    expect(fixture.bottomNavItems.length).toBe(6);
     expect(fixture.bottomNavItems.map((item) => item.label)).toEqual([
       'Dashboard',
       'Productos',
+      'Presupuestos',
       'Pedidos',
       'Facturas',
       'Pagos',

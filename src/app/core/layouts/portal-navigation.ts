@@ -49,6 +49,7 @@ export const PORTAL_MENU_ITEMS: PortalMenuItem[] = [
 export const PORTAL_BOTTOM_NAV_ITEMS: PortalMenuItem[] = [
   PORTAL_MENU_ITEMS[0],
   PORTAL_MENU_ITEMS[1],
+  PORTAL_MENU_ITEMS[2],
   PORTAL_MENU_ITEMS[3],
   PORTAL_MENU_ITEMS[4],
   { ...PORTAL_MENU_ITEMS[5], label: 'Pagos' },

@@ -28,6 +28,30 @@ describe('ListActionButtonsComponent', () => {
     ]);
   });
 
+  it('renders action buttons directly when inline', () => {
+    const command = vi.fn();
+    fixture.componentRef.setInput('actions', [
+      { label: 'Ver detalle', icon: 'pi pi-eye', command: vi.fn() },
+      { label: 'Pagar', icon: 'pi pi-credit-card', command },
+    ]);
+    fixture.componentRef.setInput('inline', true);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.pi-ellipsis-v')).toBeNull();
+    const labels = [...element.querySelectorAll('button')].map((button) =>
+      button.textContent?.trim(),
+    );
+    expect(labels).toContain('Ver detalle');
+    expect(labels).toContain('Pagar');
+
+    const payButton = [...element.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Pagar'),
+    ) as HTMLButtonElement;
+    payButton.click();
+    expect(command).toHaveBeenCalledOnce();
+  });
+
   it('renders one centered three-dot trigger', () => {
     const trigger = fixture.nativeElement.querySelector(
       'button[aria-label="Abrir acciones del registro"]',

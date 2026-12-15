@@ -139,14 +139,14 @@
             <div
               class="flex justify-center pt-3 border-t border-surface-100 dark:border-surface-700"
             >
-              <app-list-action-buttons [actions]="actionsFor(invoice)" />
+              <app-list-action-buttons [actions]="actionsFor(invoice)" [inline]="true" />
             </div>
           </div>
         }
       </div>
       @if (totalElements() > pageSize() || currentPage() > 0) {
         <div
-          class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-hidden bg-surface-0 dark:bg-surface-900 shadow-2xl"
+          class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-visible bg-surface-0 dark:bg-surface-900 shadow-2xl"
         >
           <p-paginator
             [rows]="pageSize()"
@@ -154,6 +154,7 @@
             [first]="currentPage() * pageSize()"
             (onPageChange)="onMobilePageChange($event)"
             [rowsPerPageOptions]="[10, 20, 50]"
+            [dropdownAppendTo]="'body'"
           />
         </div>
       }
@@ -279,6 +280,7 @@
   [processing]="paying()"
   [valid]="canSubmitPay()"
   [pendingPayment]="payPendingPayment()"
+  [hasVoucher]="payFile() !== null"
   (fileSelected)="onPayFileSelected($event)"
   (submitted)="submitPay()"
 />
@@ -295,6 +297,7 @@
   [valid]="canSubmitPayAll()"
   [debtPayment]="true"
   [pendingPayment]="payAllPendingPayment()"
+  [hasVoucher]="payAllFile() !== null"
   (fileSelected)="onPayAllFileSelected($event)"
   (submitted)="submitPayAll()"
 />

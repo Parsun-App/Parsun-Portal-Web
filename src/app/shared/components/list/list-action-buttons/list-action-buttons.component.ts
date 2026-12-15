@@ -22,6 +22,7 @@ export interface ListAction {
 export class ListActionButtonsComponent {
   readonly actions = input.required<readonly ListAction[]>();
   readonly ariaLabel = input('Abrir acciones del registro');
+  readonly inline = input(false);
 
   readonly orderedActions = computed(() => {
     const priorities = new Map([

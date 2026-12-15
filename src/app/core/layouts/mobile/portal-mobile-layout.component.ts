@@ -55,6 +55,24 @@ export class MobilePortalLayoutComponent {
     this.cdr.detectChanges();
   }
 
+  onContentScroll(): void {
+    if (this.hasVisibleDialog()) return;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  }
+
+  private hasVisibleDialog(): boolean {
+    return Array.from(document.querySelectorAll('.p-dialog')).some((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        style.display !== 'none' &&
+        style.visibility !== 'hidden'
+      );
+    });
+  }
+
   setDarkMode(enabled: boolean): void {
     this.theme.setDarkMode(enabled);
   }
