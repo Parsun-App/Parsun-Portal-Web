@@ -1,0 +1,232 @@
+import { CurrencyPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { SelectModule } from 'primeng/select';
+import { TagModule } from 'primeng/tag';
+import { ProductsApiService } from '@features/products/services/api/products-api.service';
+import { PortalProduct } from '@features/products/models';
+import { SearchFieldComponent } from '@shared/components/ui';
+import { buildApiFileUrl } from '@shared/utils/api-file-url';
+
+export interface ProductSelectorResult {
+  product: PortalProduct;
+  quantity: number;
+}
+
+interface CategoryOption {
+  label: string;
+  value: string | null;
+}
+
+@Component({
+  selector: 'app-product-selector-dialog',
+  standalone: true,
+  imports: [
+    ButtonModule,
+    CurrencyPipe,
+    DialogModule,
+    FormsModule,
+    PaginatorModule,
+    SearchFieldComponent,
+    SelectModule,
+    TagModule,
+  ],
+  templateUrl: './product-selector-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductSelectorDialogComponent {
+  private readonly productsApi = inject(ProductsApiService);
+
+  readonly visible = model(false);
+  readonly excludedProductIds = input<readonly string[]>([]);
+  readonly selectionConfirmed = output<ProductSelectorResult[]>();
+
+  readonly products = signal<PortalProduct[]>([]);
+  readonly loading = signal(false);
+  readonly searchTerm = signal('');
+  readonly selectedCategory = signal<string | null>(null);
+  readonly categoryOptions = signal<CategoryOption[]>([
+    { label: 'Todas las categorías', value: null },
+  ]);
+  readonly page = signal(0);
+  readonly pageSize = 10;
+  readonly totalElements = signal(0);
+  readonly selections = signal<ProductSelectorResult[]>([]);
+
+  private categoriesLoaded = false;
+
+  readonly visibleProducts = computed(() => {
+    const excluded = new Set(this.excludedProductIds());
+    return this.products().filter((product) => !excluded.has(product.id));
+  });
+
+  readonly canConfirm = computed(
+    () =>
+      this.selections().every(
+        (selection) =>
+          selection.product.availableStock > 0 &&
+          selection.quantity >= 1 &&
+          selection.quantity <= selection.product.availableStock,
+      ) && this.selections().length > 0,
+  );
+
+  onShow(): void {
+    this.selections.set([]);
+    this.searchTerm.set('');
+    this.selectedCategory.set(null);
+    this.page.set(0);
+    this.loadCategories();
+    this.loadProducts();
+  }
+
+  onSearch(term: string): void {
+    this.searchTerm.set(term);
+    this.page.set(0);
+    this.loadProducts();
+  }
+
+  onCategoryChange(categoryId: string | null): void {
+    this.selectedCategory.set(categoryId);
+    this.page.set(0);
+    this.loadProducts();
+  }
+
+  onPageChange(event: PaginatorState): void {
+    const first = event.first ?? 0;
+    const rows = event.rows ?? this.pageSize;
+    this.page.set(Math.floor(first / rows));
+    this.loadProducts();
+  }
+
+  isSelected(productId: string): boolean {
+    return this.selections().some((selection) => selection.product.id === productId);
+  }
+
+  selectProduct(product: PortalProduct): void {
+    if (product.availableStock <= 0) return;
+    if (this.isSelected(product.id)) {
+      this.removeSelection(product.id);
+      return;
+    }
+    this.selections.update((list) => [...list, { product, quantity: 1 }]);
+  }
+
+  updateSelectionQuantity(productId: string, value: number | null): void {
+    const quantity = value ?? 1;
+    this.selections.update((list) =>
+      list.map((selection) =>
+        selection.product.id === productId ? { ...selection, quantity } : selection,
+      ),
+    );
+  }
+
+  incrementSelection(productId: string): void {
+    this.selections.update((list) =>
+      list.map((selection) =>
+        selection.product.id === productId
+          ? {
+              ...selection,
+              quantity: Math.min(selection.quantity + 1, selection.product.availableStock),
+            }
+          : selection,
+      ),
+    );
+  }
+
+  decrementSelection(productId: string): void {
+    this.selections.update((list) =>
+      list.map((selection) =>
+        selection.product.id === productId
+          ? { ...selection, quantity: Math.max(selection.quantity - 1, 1) }
+          : selection,
+      ),
+    );
+  }
+
+  removeSelection(productId: string): void {
+    this.selections.update((list) =>
+      list.filter((selection) => selection.product.id !== productId),
+    );
+  }
+
+  confirm(): void {
+    if (!this.canConfirm()) return;
+    this.selectionConfirmed.emit(
+      this.selections().map((selection) => ({
+        product: selection.product,
+        quantity: Math.min(selection.quantity, selection.product.availableStock),
+      })),
+    );
+    this.visible.set(false);
+  }
+
+  cancel(): void {
+    this.visible.set(false);
+  }
+
+  buildPhotoUrl(photo: string | null): string | null {
+    return buildApiFileUrl(photo);
+  }
+
+  rowClasses(product: PortalProduct): string {
+    const base =
+      'flex w-full items-start gap-3 border-0 p-3 text-left transition-colors hover:bg-surface-50 dark:hover:bg-surface-800/60';
+    return this.isSelected(product.id)
+      ? `${base} bg-primary/5 ring-1 ring-inset ring-primary`
+      : `${base} bg-transparent`;
+  }
+
+  private loadCategories(): void {
+    if (this.categoriesLoaded) return;
+    this.productsApi.list(undefined, undefined, 0, 100).subscribe({
+      next: (response) => {
+        const seen = new Set<string>();
+        const options: CategoryOption[] = [{ label: 'Todas las categorías', value: null }];
+        for (const product of response.content) {
+          if (product.categoryId && !seen.has(product.categoryId)) {
+            seen.add(product.categoryId);
+            options.push({ label: product.categoryName, value: product.categoryId });
+          }
+        }
+        this.categoryOptions.set(options);
+        this.categoriesLoaded = true;
+      },
+      error: () => undefined,
+    });
+  }
+
+  private loadProducts(): void {
+    this.loading.set(true);
+    this.productsApi
+      .list(
+        this.searchTerm() || undefined,
+        this.selectedCategory() || undefined,
+        this.page(),
+        this.pageSize,
+      )
+      .subscribe({
+        next: (response) => {
+          this.products.set(response.content);
+          this.totalElements.set(response.totalElements);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.products.set([]);
+          this.totalElements.set(0);
+          this.loading.set(false);
+        },
+      });
+  }
+}

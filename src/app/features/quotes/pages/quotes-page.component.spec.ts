@@ -262,81 +262,104 @@ describe('QuotesPageComponent', () => {
     expect(title.textContent.trim()).toBe('Sin resultados');
   });
 
-  it('should open the create dialog and load product options', () => {
+  it('opens the product selector first when creating a quote', () => {
     component.openCreateDialog();
-    expect(serviceMock.openCreateDialog).toHaveBeenCalledTimes(1);
-    expect(productsApiMock.list).toHaveBeenCalledWith(undefined, undefined, 0, 100);
-    expect(component.products().length).toBe(2);
-    expect(component.lines().length).toBe(1);
+    expect(component.productSelectorVisible()).toBe(true);
+    expect(component.lines().length).toBe(0);
+    expect(serviceMock.openCreateDialog).not.toHaveBeenCalled();
   });
 
-  it('should reset the draft when opening the create dialog', () => {
-    component.lines.set([component['emptyLine'](), component['emptyLine']()]);
+  it('resets the draft when opening the create dialog', () => {
+    component.lines.set([
+      { product: PRODUCTS[0], quantity: 1, unitPrice: 500 },
+      { product: PRODUCTS[1], quantity: 1, unitPrice: 120 },
+    ]);
     component.notes.set('urgente');
     component.openCreateDialog();
-    expect(component.lines().length).toBe(1);
+    expect(component.lines().length).toBe(0);
     expect(component.notes()).toBe('');
   });
 
-  it('should add and remove draft lines', () => {
-    component.addLine();
-    expect(component.lines().length).toBe(2);
-    component.removeLine(0);
+  it('opens the form with the selected product after confirming the selector', () => {
+    component.openCreateDialog();
+    component.onProductSelected([{ product: PRODUCTS[0], quantity: 2 }]);
+
     expect(component.lines().length).toBe(1);
+    expect(component.lines()[0].product?.id).toBe('p1');
+    expect(component.lines()[0].quantity).toBe(2);
+    expect(component.lines()[0].unitPrice).toBe(500);
+    expect(serviceMock.openCreateDialog).toHaveBeenCalledOnce();
   });
 
-  it('should autofill the unit price when a product is selected', () => {
-    component.updateLineProduct(0, PRODUCTS[0]);
-    const line = component.lines()[0];
-    expect(line.product?.id).toBe('p1');
-    expect(line.unitPrice).toBe(500);
+  it('adds several products at once from the selector', () => {
+    component.openCreateDialog();
+    component.onProductSelected([
+      { product: PRODUCTS[0], quantity: 1 },
+      { product: PRODUCTS[1], quantity: 2 },
+    ]);
+
+    expect(component.lines()).toHaveLength(2);
+    expect(component.lines().map((line) => line.product?.id)).toEqual(['p1', 'p2']);
+    expect(component.lines()[1].quantity).toBe(2);
   });
 
-  it('should not allow the same product in more than one line', () => {
-    component.updateLineProduct(0, PRODUCTS[0]);
+  it('opens the selector when adding another line inside the form', () => {
+    component.openCreateDialog();
+    component.onProductSelected([{ product: PRODUCTS[0], quantity: 1 }]);
+    component.openCreateDialog();
+    component.onProductSelected([{ product: PRODUCTS[1], quantity: 1 }]);
     component.addLine();
-    component.updateLineProduct(1, PRODUCTS[0]);
-    expect(component.lines()[1].product).toBeNull();
+    expect(component.productSelectorVisible()).toBe(true);
+    expect(component.selectorTargetLineIndex()).toBeNull();
+  });
+
+  it('replaces the product of an existing line through the selector', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 1, unitPrice: 500 }]);
+    component.openProductSelectorForLine(0);
+    expect(component.selectorTargetLineIndex()).toBe(0);
+    component.onProductSelected([{ product: PRODUCTS[1], quantity: 3 }]);
+
+    expect(component.lines()[0].product?.id).toBe('p2');
+    expect(component.lines()[0].quantity).toBe(3);
+    expect(component.lines()[0].unitPrice).toBe(120);
+  });
+
+  it('does not allow the same product in more than one line', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 1, unitPrice: 500 }]);
+    component.selectorTargetLineIndex.set(null);
+    component.onProductSelected([{ product: PRODUCTS[0], quantity: 1 }]);
+
+    expect(component.lines().length).toBe(1);
     expect(serviceMock.notify).toHaveBeenCalledWith(QUOTES_MESSAGES.duplicateProductError);
   });
 
-  it('should allow a different product in another line', () => {
-    component.updateLineProduct(0, PRODUCTS[0]);
-    component.addLine();
-    component.updateLineProduct(1, PRODUCTS[1]);
-    expect(component.lines()[1].product?.id).toBe('p2');
-    expect(component.lines()[1].unitPrice).toBe(120);
+  it('excludes products already used in other lines from the selector', () => {
+    component.lines.set([
+      { product: PRODUCTS[0], quantity: 1, unitPrice: 500 },
+      { product: null, quantity: 1, unitPrice: 0 },
+    ]);
+    component.openProductSelectorForLine(1);
+    expect(component.selectorExcludedProductIds()).toEqual(['p1']);
+    component.openProductSelectorForLine(0);
+    expect(component.selectorExcludedProductIds()).toEqual([]);
   });
 
-  it('should filter out products already used in other lines', () => {
-    component.products.set(PRODUCTS);
-    component.updateLineProduct(0, PRODUCTS[0]);
-    component.addLine();
-    const availableForSecond = component.availableProductsForLine(1);
-    expect(availableForSecond.map((p) => p.id)).toEqual(['p2']);
-    const availableForFirst = component.availableProductsForLine(0);
-    expect(availableForFirst.map((p) => p.id)).toEqual(['p1', 'p2']);
-  });
-
-  it('should compute the draft total from the lines', () => {
-    component.updateLineProduct(0, PRODUCTS[0]);
-    component.updateLineQuantity(0, 2);
-    expect(component.draftTotal()).toBe(1000);
-    component.addLine();
-    component.updateLineProduct(1, PRODUCTS[1]);
-    component.updateLineQuantity(1, 1);
+  it('computes the draft total from the lines', () => {
+    component.lines.set([
+      { product: PRODUCTS[0], quantity: 2, unitPrice: 500 },
+      { product: PRODUCTS[1], quantity: 1, unitPrice: 120 },
+    ]);
     expect(component.draftTotal()).toBe(1120);
   });
 
-  it('should disable submit until a line is complete', () => {
+  it('disables submit until at least one line is complete', () => {
     expect(component.canSubmit()).toBe(false);
-    component.updateLineProduct(0, PRODUCTS[0]);
+    component.lines.set([{ product: PRODUCTS[0], quantity: 1, unitPrice: 500 }]);
     expect(component.canSubmit()).toBe(true);
   });
 
-  it('should submit the request to the service', () => {
-    component.updateLineProduct(0, PRODUCTS[0]);
-    component.updateLineQuantity(0, 3);
+  it('submits the request to the service', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 3, unitPrice: 500 }]);
     component.notes.set('  urgente  ');
     component.submit();
     expect(serviceMock.create).toHaveBeenCalledWith({
@@ -345,7 +368,27 @@ describe('QuotesPageComponent', () => {
     });
   });
 
-  it('should notify a validation warning when submitting an incomplete draft', () => {
+  it('rejects submit while a quantity exceeds the available stock', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 1, unitPrice: 500 }]);
+    component.updateLineQuantity(0, 33333);
+    expect(component.lines()[0].quantity).toBe(33333);
+    expect(component.canSubmit()).toBe(false);
+  });
+
+  it('blocks submit when a line exceeds the available stock', () => {
+    component.lines.set([{ product: PRODUCTS[1], quantity: 13, unitPrice: 120 }]);
+    expect(component.canSubmit()).toBe(false);
+    component.submit();
+    expect(serviceMock.notify).toHaveBeenCalledWith(QUOTES_MESSAGES.validationError);
+    expect(serviceMock.create).not.toHaveBeenCalled();
+  });
+
+  it('blocks submit when a line has a non-positive quantity', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 0, unitPrice: 500 }]);
+    expect(component.canSubmit()).toBe(false);
+  });
+
+  it('notifies a validation warning when submitting an incomplete draft', () => {
     component.submit();
     expect(serviceMock.notify).toHaveBeenCalledWith(QUOTES_MESSAGES.validationError);
     expect(serviceMock.create).not.toHaveBeenCalled();

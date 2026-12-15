@@ -31,6 +31,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { PortalOrderList } from '@features/orders/models';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
+import { ProductSelectorResult } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
 import { PortalProduct } from '@features/products/models';
 import { getStatusLabel } from '@shared/utils/status-labels';
 import { PORTAL_MODULE_COLORS } from '@shared/utils/module-colors';
@@ -43,6 +44,8 @@ import {
 } from '@shared/components/list';
 import { OrderDetailDialogComponent } from '@features/orders/components/order-detail-dialog/order-detail-dialog.component';
 import { OrderFormDialogComponent } from '@features/orders/components/order-form-dialog/order-form-dialog.component';
+import { ProductSelectorDialogComponent } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
+
 import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
 import { clearNotificationFocusFromUrl } from '@shared/utils/notification-focus-url';
 
@@ -83,6 +86,7 @@ interface FormLine {
     MetricCardComponent,
     OrderDetailDialogComponent,
     OrderFormDialogComponent,
+    ProductSelectorDialogComponent,
     PageHeaderComponent,
   ],
   providers: [ConfirmationService],
@@ -135,9 +139,9 @@ export class OrdersPageComponent implements OnInit {
   readonly dateFromDate = signal<Date | null>(null);
   readonly dateToDate = signal<Date | null>(null);
 
-
   readonly products = signal<PortalProduct[]>([]);
-  readonly filteredSuggestions = signal<PortalProduct[]>([]);
+  readonly productSelectorVisible = signal(false);
+  readonly selectorTargetLineIndex = signal<number | null>(null);
   readonly notes = signal('');
   readonly lines = signal<FormLine[]>([this.emptyLine()]);
   readonly isEditing = signal(false);
@@ -146,6 +150,14 @@ export class OrdersPageComponent implements OnInit {
   readonly draftTotal = computed(() =>
     this.lines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
   );
+
+  readonly selectorExcludedProductIds = computed(() => {
+    const target = this.selectorTargetLineIndex();
+    return this.lines()
+      .filter((_, index) => index !== target)
+      .map((line) => line.product?.id)
+      .filter((id): id is string => Boolean(id));
+  });
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
@@ -197,8 +209,9 @@ export class OrdersPageComponent implements OnInit {
     this.isEditing.set(false);
     this.editingOrderId.set(null);
     this.notes.set('');
-    this.lines.set([this.emptyLine()]);
-    this.ensureProductsThenOpen();
+    this.lines.set([]);
+    this.selectorTargetLineIndex.set(null);
+    this.productSelectorVisible.set(true);
   }
 
   openEditDialog(id: string): void {
@@ -275,66 +288,82 @@ export class OrdersPageComponent implements OnInit {
   }
 
   addLine(): void {
-    this.lines.update((list) => [...list, this.emptyLine()]);
+    this.selectorTargetLineIndex.set(null);
+    this.productSelectorVisible.set(true);
+  }
+
+  openProductSelectorForLine(index: number): void {
+    this.selectorTargetLineIndex.set(index);
+    this.productSelectorVisible.set(true);
+  }
+
+  onProductSelected(results: ProductSelectorResult[]): void {
+    const target = this.selectorTargetLineIndex();
+    const usedIds = new Set(
+      this.lines()
+        .filter((_, index) => index !== target)
+        .map((line) => line.product?.id)
+        .filter((id): id is string => Boolean(id)),
+    );
+    let hasDuplicate = false;
+    const newLines: FormLine[] = [];
+    for (const result of results) {
+      if (usedIds.has(result.product.id)) {
+        hasDuplicate = true;
+        continue;
+      }
+      usedIds.add(result.product.id);
+      newLines.push({
+        product: result.product,
+        quantity: Math.min(result.quantity, Math.max(result.product.availableStock, 1)),
+        unitPrice: result.product.price,
+      });
+    }
+    if (newLines.length === 0) {
+      if (hasDuplicate) {
+        this.ordersService.notify(ORDERS_MESSAGES.duplicateProductError);
+      }
+      return;
+    }
+    if (hasDuplicate) {
+      this.ordersService.notify(ORDERS_MESSAGES.duplicateProductError);
+    }
+    if (target === null) {
+      this.lines.update((list) => [...list, ...newLines]);
+    } else {
+      this.lines.update((list) => {
+        const updated = [...list];
+        const [first, ...rest] = newLines;
+        updated[target] = first;
+        return [...updated, ...rest];
+      });
+    }
+    this.selectorTargetLineIndex.set(null);
+    if (!this.createDialogVisible()) {
+      this.ordersService.openCreateDialog();
+    }
   }
 
   removeLine(index: number): void {
     this.lines.update((list) => list.filter((_, i) => i !== index));
   }
 
-  updateLineProduct(index: number, product: PortalProduct): void {
-    const alreadySelected = this.lines().some(
-      (l, i) => i !== index && l.product?.id === product.id,
-    );
-    if (alreadySelected) {
-      this.ordersService.notify(ORDERS_MESSAGES.duplicateProductError);
-      return;
-    }
+  updateLineQuantity(index: number, quantity: number | null): void {
     this.lines.update((list) =>
-      list.map((l, i) => (i === index ? { ...l, product, unitPrice: product.price } : l)),
+      list.map((line, i) => (i === index ? { ...line, quantity: quantity ?? 0 } : line)),
     );
-  }
-
-  onLineProductChange(index: number, value: PortalProduct | null): void {
-    if (!value) {
-      this.lines.update((list) =>
-        list.map((l, i) => (i === index ? { ...l, product: null, unitPrice: 0 } : l)),
-      );
-      return;
-    }
-    this.updateLineProduct(index, value);
-  }
-
-  updateLineQuantity(index: number, quantity: number): void {
-    this.lines.update((list) => list.map((l, i) => (i === index ? { ...l, quantity } : l)));
-  }
-
-  availableProductsForLine(lineIndex: number): PortalProduct[] {
-    const selectedIds = new Set(
-      this.lines()
-        .filter((_, i) => i !== lineIndex)
-        .map((l) => l.product?.id)
-        .filter((id): id is string => Boolean(id)),
-    );
-    return this.products().filter((p) => !selectedIds.has(p.id));
-  }
-
-  searchProducts(event: { query: string }, lineIndex: number): void {
-    const query = event.query.toLowerCase();
-    const available = this.availableProductsForLine(lineIndex);
-    if (!query) {
-      this.filteredSuggestions.set(available);
-    } else {
-      this.filteredSuggestions.set(
-        available.filter(
-          (p) => p.name.toLowerCase().includes(query) || p.code.toLowerCase().includes(query),
-        ),
-      );
-    }
   }
 
   canSubmit(): boolean {
-    return this.lines().every((l) => l.product !== null);
+    return (
+      this.lines().length > 0 &&
+      this.lines().every(
+        (line) =>
+          line.product !== null &&
+          line.quantity > 0 &&
+          line.quantity <= line.product.availableStock,
+      )
+    );
   }
 
   submit(): void {

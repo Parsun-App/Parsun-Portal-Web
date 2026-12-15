@@ -81,14 +81,14 @@
             <div
               class="flex justify-center pt-3 border-t border-surface-100 dark:border-surface-700"
             >
-              <app-list-action-buttons [actions]="actionsFor(order)" />
+              <app-list-action-buttons [actions]="actionsFor(order)" [inline]="true" />
             </div>
           </div>
         }
       </div>
       @if (totalElements() > pageSize() || currentPage() > 0) {
         <div
-          class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-hidden bg-surface-0 dark:bg-surface-900 shadow-2xl"
+          class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-visible bg-surface-0 dark:bg-surface-900 shadow-2xl"
         >
           <p-paginator
             [rows]="pageSize()"
@@ -96,6 +96,7 @@
             [first]="currentPage() * pageSize()"
             (onPageChange)="onMobilePageChange($event)"
             [rowsPerPageOptions]="[10, 20, 50]"
+            [dropdownAppendTo]="'body'"
           />
         </div>
       }
@@ -192,15 +193,19 @@
   [editing]="isEditing()"
   [creating]="creating()"
   [lines]="lines()"
-  [suggestions]="filteredSuggestions()"
   [total]="draftTotal()"
   [valid]="canSubmit()"
   (lineAdded)="addLine()"
   (lineRemoved)="removeLine($event)"
-  (productChanged)="onLineProductChange($event.lineIndex, $event.product)"
+  (productChangeRequested)="openProductSelectorForLine($event)"
   (quantityChanged)="updateLineQuantity($event.lineIndex, $event.quantity)"
-  (productsSearched)="searchProducts($event.event, $event.lineIndex)"
   (submitted)="submit()"
+/>
+
+<app-product-selector-dialog
+  [(visible)]="productSelectorVisible"
+  [excludedProductIds]="selectorExcludedProductIds()"
+  (selectionConfirmed)="onProductSelected($event)"
 />
 
 <p-confirmDialog />

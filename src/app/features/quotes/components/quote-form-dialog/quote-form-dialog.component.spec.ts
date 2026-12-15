@@ -10,7 +10,6 @@ describe('QuoteFormDialogComponent', () => {
     TestBed.configureTestingModule({ imports: [QuoteFormDialogComponent] });
     fixture = TestBed.createComponent(QuoteFormDialogComponent);
     fixture.componentRef.setInput('lines', [{ product: null, quantity: 1, unitPrice: 0 }]);
-    fixture.componentRef.setInput('suggestions', []);
     fixture.componentRef.setInput('total', 0);
     fixture.detectChanges();
   });

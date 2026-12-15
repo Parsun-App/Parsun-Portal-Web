@@ -8,6 +8,34 @@ import { ConfirmationService } from 'primeng/api';
 import { OrdersPageComponent } from '@features/orders/pages/orders-page.component';
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { PortalOrderList } from '@features/orders/models';
+import { PortalProduct } from '@features/products/models';
+
+const PRODUCTS: PortalProduct[] = [
+  {
+    id: 'p1',
+    code: 'PROD-001',
+    name: 'Mesa Roble',
+    description: 'Mesa de roble',
+    categoryId: 'c1',
+    categoryName: 'Muebles',
+    active: true,
+    photo: null,
+    price: 500,
+    availableStock: 12,
+  },
+  {
+    id: 'p2',
+    code: 'PROD-002',
+    name: 'Silla Oficina',
+    description: 'Silla ergonómica',
+    categoryId: 'c2',
+    categoryName: 'Oficina',
+    active: true,
+    photo: null,
+    price: 120,
+    availableStock: 8,
+  },
+];
 
 const ORDERS: PortalOrderList[] = [
   {
@@ -53,6 +81,7 @@ describe('OrdersPageComponent', () => {
     cancelOrder: ReturnType<typeof vi.fn>;
     createDialogRequested$: Subject<void>;
     notify: ReturnType<typeof vi.fn>;
+    openCreateDialog: ReturnType<typeof vi.fn>;
   };
   let confirmationMock: { confirm: ReturnType<typeof vi.fn> };
   let router: Router;
@@ -85,6 +114,7 @@ describe('OrdersPageComponent', () => {
       cancelOrder: vi.fn(),
       createDialogRequested$: new Subject<void>(),
       notify: vi.fn(),
+      openCreateDialog: vi.fn(),
     };
     confirmationMock = { confirm: vi.fn(), requireConfirmation$: of(null) };
 
@@ -197,6 +227,42 @@ describe('OrdersPageComponent', () => {
 
   it('should use the plain empty state when there are no filters', () => {
     expect(component.emptyConfig().title).toBe('No hay pedidos');
+  });
+
+  it('opens the product selector first when creating an order', () => {
+    component.openCreateDialog();
+    expect(component.productSelectorVisible()).toBe(true);
+    expect(component.lines().length).toBe(0);
+    expect(serviceMock.openCreateDialog).not.toHaveBeenCalled();
+  });
+
+  it('adds several products at once from the selector and opens the form', () => {
+    component.openCreateDialog();
+    component.onProductSelected([
+      { product: PRODUCTS[0], quantity: 2 },
+      { product: PRODUCTS[1], quantity: 1 },
+    ]);
+
+    expect(component.lines()).toHaveLength(2);
+    expect(component.lines()[0].quantity).toBe(2);
+    expect(component.lines()[1].unitPrice).toBe(120);
+    expect(serviceMock.openCreateDialog).toHaveBeenCalledOnce();
+  });
+
+  it('opens the selector when adding or changing a line product', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 1, unitPrice: 500 }]);
+    component.addLine();
+    expect(component.productSelectorVisible()).toBe(true);
+    expect(component.selectorTargetLineIndex()).toBeNull();
+    component.openProductSelectorForLine(0);
+    expect(component.selectorTargetLineIndex()).toBe(0);
+  });
+
+  it('blocks submit when a line exceeds the available stock', () => {
+    component.lines.set([{ product: PRODUCTS[0], quantity: 13, unitPrice: 500 }]);
+    expect(component.canSubmit()).toBe(false);
+    component.submit();
+    expect(serviceMock.notify).toHaveBeenCalled();
   });
 
   it('should render the page title', () => {

@@ -1,0 +1,225 @@
+<p-dialog
+  [focusOnShow]="false"
+  [(visible)]="visible"
+  [modal]="true"
+  [appendTo]="'body'"
+  [baseZIndex]="1200"
+  [style]="{ width: 'min(46rem, calc(100vw - 1.5rem))' }"
+  [draggable]="false"
+  styleClass="portal-detail-dialog"
+  (onShow)="onShow()"
+>
+  <ng-template pTemplate="header">
+    <div class="flex min-w-0 flex-1 items-center gap-3">
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+        style="background: rgba(37, 99, 235, 0.12); color: #2563eb"
+      >
+        <i class="pi pi-search text-lg"></i>
+      </span>
+      <div class="min-w-0">
+        <h2
+          class="truncate text-base font-semibold text-surface-900 dark:text-surface-100 sm:text-lg"
+        >
+          Seleccionar producto
+        </h2>
+        <p class="text-xs text-surface-500">Busca, filtra y elige uno o varios productos</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <app-search-field
+        class="w-full sm:flex-1"
+        [value]="searchTerm()"
+        placeholder="Buscar por nombre o código..."
+        (search)="onSearch($event)"
+      />
+      <p-select
+        [ngModel]="selectedCategory()"
+        (ngModelChange)="onCategoryChange($event)"
+        [options]="categoryOptions()"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Categoría"
+        class="w-full sm:w-56"
+        styleClass="!h-11"
+        [showClear]="true"
+      />
+    </div>
+
+    <div
+      class="rounded-2xl border border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-800/40"
+    >
+      <div
+        class="max-h-[340px] divide-y divide-surface-100 overflow-y-auto dark:divide-surface-800"
+      >
+        @if (loading()) {
+          <div class="flex items-center justify-center py-10">
+            <i class="pi pi-spin pi-spinner text-2xl text-surface-400"></i>
+          </div>
+        } @else if (visibleProducts().length === 0) {
+          <div class="flex flex-col items-center justify-center px-4 py-10 text-center">
+            <i class="pi pi-box mb-2 text-3xl text-surface-300"></i>
+            <p class="text-sm text-surface-500">No hay productos disponibles</p>
+          </div>
+        } @else {
+          @for (product of visibleProducts(); track product.id) {
+            <button
+              type="button"
+              [class]="rowClasses(product)"
+              [disabled]="product.availableStock <= 0"
+              (click)="selectProduct(product)"
+            >
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-100 dark:bg-surface-800"
+              >
+                @if (buildPhotoUrl(product.photo); as photoUrl) {
+                  <img [src]="photoUrl" [alt]="product.name" class="h-full w-full object-cover" />
+                } @else {
+                  <i class="pi pi-image text-surface-400"></i>
+                }
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p
+                      class="break-words text-sm font-semibold text-surface-900 dark:text-surface-100"
+                    >
+                      {{ product.name }}
+                    </p>
+                    <p class="mt-0.5 font-mono text-[11px] text-surface-400">
+                      {{ product.code }}
+                    </p>
+                  </div>
+                  @if (isSelected(product.id)) {
+                    <i class="pi pi-check-circle shrink-0 text-primary" aria-hidden="true"></i>
+                  }
+                </div>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <p-tag [value]="product.categoryName" severity="info" styleClass="text-[11px]" />
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="text-xs font-medium"
+                      [class.text-green-600]="product.availableStock > 0"
+                      [class.text-red-500]="product.availableStock <= 0"
+                    >
+                      {{
+                        product.availableStock > 0
+                          ? product.availableStock + ' disponibles'
+                          : 'Agotado'
+                      }}
+                    </span>
+                    <span
+                      class="text-sm font-bold tabular-nums text-surface-900 dark:text-surface-100"
+                    >
+                      {{ product.price | currency: 'USD' : 'symbol' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    @if (selections().length > 0) {
+      <div
+        class="flex flex-col gap-2 rounded-2xl border border-primary/25 bg-primary/5 p-3 dark:border-primary/30 dark:bg-primary/10"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-primary">
+            Productos seleccionados ({{ selections().length }})
+          </span>
+        </div>
+        <div class="flex max-h-44 flex-col gap-2 overflow-y-auto">
+          @for (selection of selections(); track selection.product.id) {
+            <div
+              class="flex items-center justify-between gap-2 rounded-xl border border-surface-200 bg-surface-0 p-2 dark:border-surface-700 dark:bg-surface-800"
+            >
+              <div class="min-w-0">
+                <p class="truncate text-xs font-semibold text-surface-900 dark:text-surface-100">
+                  {{ selection.product.name }}
+                </p>
+                <p class="text-[11px] text-surface-500">
+                  {{ selection.product.code }} · Stock: {{ selection.product.availableStock }}
+                </p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <div
+                  class="inline-flex items-center overflow-hidden rounded-lg border border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-800"
+                >
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center border-0 bg-transparent text-surface-600 transition-colors hover:bg-surface-100 disabled:opacity-40 dark:text-surface-300 dark:hover:bg-surface-700"
+                    aria-label="Disminuir cantidad"
+                    [disabled]="selection.quantity <= 1"
+                    (click)="decrementSelection(selection.product.id)"
+                  >
+                    <i class="pi pi-minus text-[10px]" aria-hidden="true"></i>
+                  </button>
+                  <span
+                    class="min-w-8 text-center text-xs font-semibold tabular-nums text-surface-900 dark:text-surface-100"
+                  >
+                    {{ selection.quantity }}
+                  </span>
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center border-0 bg-transparent text-surface-600 transition-colors hover:bg-surface-100 disabled:opacity-40 dark:text-surface-300 dark:hover:bg-surface-700"
+                    aria-label="Aumentar cantidad"
+                    [disabled]="selection.quantity >= selection.product.availableStock"
+                    (click)="incrementSelection(selection.product.id)"
+                  >
+                    <i class="pi pi-plus text-[10px]" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-lg border-0 bg-transparent text-surface-500 transition-colors hover:bg-surface-100 hover:text-red-500 dark:hover:bg-surface-700"
+                  aria-label="Quitar producto"
+                  (click)="removeSelection(selection.product.id)"
+                >
+                  <i class="pi pi-times text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (totalElements() > pageSize) {
+      <div
+        class="overflow-visible rounded-xl border border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-900"
+      >
+        <p-paginator
+          [rows]="pageSize"
+          [totalRecords]="totalElements()"
+          [first]="page() * pageSize"
+          [pageLinkSize]="3"
+          [dropdownAppendTo]="'body'"
+          (onPageChange)="onPageChange($event)"
+        />
+      </div>
+    }
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex w-full items-center gap-2 sm:justify-end">
+      <p-button label="Cancelar" [outlined]="true" (click)="cancel()" styleClass="shrink-0" />
+      <p-button
+        [label]="
+          selections().length > 0
+            ? 'Usar seleccionados (' + selections().length + ')'
+            : 'Usar productos'
+        "
+        icon="pi pi-check"
+        [disabled]="!canConfirm()"
+        (click)="confirm()"
+        styleClass="min-w-0 flex-1 !whitespace-nowrap sm:flex-none"
+      />
+    </div>
+  </ng-template>
+</p-dialog>
