@@ -1,0 +1,25 @@
+change: portal-mobile-ionic
+repo: parsun-portal-web
+mode: full
+current_phase: document
+status: completed
+phases_completed:
+  - explore
+  - propose
+  - spec
+  - design
+  - tasks
+  - apply
+  - verify
+  - document
+phases_pending: []
+persistence_mode: openspec
+notes: |
+  Single Angular 21 codebase wrapped with Capacitor; Ionic shell on native only.
+  Companion backend CORS verified on localhost:8080 for capacitor://localhost,
+  http://localhost, https://localhost and http://localhost:4200; production Railway
+  API still lacks these origins (login from emulator blocked by CORS).
+  Android SDK 37.0 + emulator installed; debug APK built, installed and launched.
+  Login page verified on Android 17 emulator; styling regression (Ionic CSS layer)
+  fixed. Local Android test mode (mobile-local env + CAPACITOR_LOCAL_DEV + adb
+  reverse) verified against local parsun-api. iOS requires macOS with Xcode.
