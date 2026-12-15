@@ -1,6 +1,22 @@
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
+@import '@ionic/angular/css/core.css' layer(base);
+@import '@ionic/angular/css/normalize.css' layer(base);
+@import '@ionic/angular/css/structure.css' layer(base);
+@import '@ionic/angular/css/typography.css' layer(base);
+@import '@ionic/angular/css/palettes/dark.class.css' layer(base);
+@import 'primeicons/primeicons.css';
 @variant dark (.my-app-dark &);
+
+@media (max-width: 767px) {
+  .p-popover.mobile-centered-popover {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 1.5rem) !important;
+    max-width: 420px !important;
+  }
+}
 
 :root {
   --app-bg-primary: var(--p-surface-50);

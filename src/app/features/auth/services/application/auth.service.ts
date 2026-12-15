@@ -1,21 +1,23 @@
-import { Injectable, inject, signal, computed, Inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { catchError, finalize, tap, Observable, of, throwError } from 'rxjs';
 import { AuthApiService } from '@features/auth/services/api/auth-api.service';
+import {
+  ACCESS_TOKEN_KEY,
+  CUSTOMER_KEY,
+  REFRESH_TOKEN_KEY,
+  TokenStorageService,
+} from '@core/storage/token-storage.service';
 import {
   CustomerSummary,
   PortalAuthResponse,
   ChangePasswordRequest,
 } from '@features/auth/models/interfaces/auth.interface';
 
-const ACCESS_TOKEN_KEY = 'accessToken';
-const REFRESH_TOKEN_KEY = 'refreshToken';
-const CUSTOMER_KEY = 'customer';
 const INACTIVE_ACCOUNT_ERROR = 'Account is not active or portal access is disabled';
-const INACTIVE_ACCOUNT_MESSAGE = 'La cuenta no está activa o el acceso al portal está deshabilitado.';
+const INACTIVE_ACCOUNT_MESSAGE =
+  'La cuenta no está activa o el acceso al portal está deshabilitado.';
 const NON_UNIQUE_RESULT_ERROR = 'Query did not return a unique result: 2 results were returned';
 const INVALID_CREDENTIALS_MESSAGE = 'Los datos introducidos son incorrectos.';
 
@@ -23,8 +25,7 @@ const INVALID_CREDENTIALS_MESSAGE = 'Los datos introducidos son incorrectos.';
 export class AuthService {
   private readonly authApi = inject(AuthApiService);
   private readonly router = inject(Router);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly storage = inject(TokenStorageService);
 
   private readonly currentCustomerSignal = signal<CustomerSummary | null>(null);
   private readonly accessTokenSignal = signal<string | null>(null);
@@ -52,7 +53,9 @@ export class AuthService {
         .pipe(
           tap((response) => this.setSession(response)),
           catchError((err) => {
-            this.errorSignal.set(this.translateError(err.error?.message, 'Error al iniciar sesión'));
+            this.errorSignal.set(
+              this.translateError(err.error?.message, 'Error al iniciar sesión'),
+            );
             return throwError(() => err);
           }),
           finalize(() => this.loadingSignal.set(false)),
@@ -107,10 +110,8 @@ export class AuthService {
         } else if (response.customer) {
           this.currentCustomerSignal.set(response.customer);
         }
-        if (this.isBrowser) {
-          localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-          localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
-        }
+        this.storage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
+        this.storage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
       }),
       catchError(() => {
         this.logout();
@@ -132,11 +133,9 @@ export class AuthService {
     this.refreshTokenSignal.set(response.refreshToken);
     this.currentCustomerSignal.set(response.customer);
 
-    if (this.isBrowser) {
-      localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-      localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
-      localStorage.setItem(CUSTOMER_KEY, JSON.stringify(response.customer));
-    }
+    this.storage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
+    this.storage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+    this.storage.setItem(CUSTOMER_KEY, JSON.stringify(response.customer));
   }
 
   private translateError(message: string | undefined, fallback: string): string {
@@ -155,21 +154,15 @@ export class AuthService {
     this.refreshTokenSignal.set(null);
     this.currentCustomerSignal.set(null);
 
-    if (this.isBrowser) {
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
-      localStorage.removeItem(CUSTOMER_KEY);
-    }
+    this.storage.removeItem(ACCESS_TOKEN_KEY);
+    this.storage.removeItem(REFRESH_TOKEN_KEY);
+    this.storage.removeItem(CUSTOMER_KEY);
   }
 
   private loadAuthFromStorage(): void {
-    if (!this.isBrowser) {
-      return;
-    }
-
-    const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-    const customer = localStorage.getItem(CUSTOMER_KEY);
+    const accessToken = this.storage.getItem(ACCESS_TOKEN_KEY);
+    const refreshToken = this.storage.getItem(REFRESH_TOKEN_KEY);
+    const customer = this.storage.getItem(CUSTOMER_KEY);
 
     if (accessToken && refreshToken && customer) {
       try {

@@ -1,6 +1,12 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideZonelessChangeDetection,
+} from '@angular/core';
+import { provideRouter, RouteReuseStrategy } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { providePrimeNG } from 'primeng/config';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { MessageService, ConfirmationService } from 'primeng/api';
@@ -9,10 +15,14 @@ import { routes } from '@app/app.routes';
 import { authInterceptor } from '@features/auth/interceptors';
 import { apiUrlInterceptor } from '@core/http/api-url.interceptor';
 import { PortalPreset } from '@core/theme/presets';
+import { TokenStorageService } from '@core/storage/token-storage.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    provideIonicAngular(),
+    provideAppInitializer(() => inject(TokenStorageService).initialize()),
     provideRouter(routes),
     provideHttpClient(withFetch(), withInterceptors([apiUrlInterceptor, authInterceptor])),
     providePrimeNG({

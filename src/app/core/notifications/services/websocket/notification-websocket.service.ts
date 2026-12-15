@@ -21,7 +21,7 @@ export class NotificationWebSocketService implements OnDestroy {
     const customer = this.authService.currentUser();
     if (!customer) return;
 
-    const token = this.getAccessToken();
+    const token = this.authService.getAccessToken();
     if (!token) return;
 
     if (this.stompClient?.active) return;
@@ -66,9 +66,5 @@ export class NotificationWebSocketService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.disconnect();
-  }
-
-  private getAccessToken(): string | null {
-    return typeof localStorage !== 'undefined' ? localStorage.getItem('accessToken') : null;
   }
 }

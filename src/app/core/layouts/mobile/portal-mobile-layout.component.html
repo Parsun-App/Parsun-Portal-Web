@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <div slot="start" class="mobile-header-start">
+      <img src="/parsun-logo.png" alt="Parsun" class="mobile-header-logo" />
+    </div>
+    <div slot="end" class="mobile-header-end">
+      <app-notification-bell />
+      <button
+        type="button"
+        aria-label="Abrir menú de perfil"
+        class="mobile-avatar"
+        (click)="toggleUserMenu($event)"
+      >
+        <span class="mobile-avatar-initials">{{ initials() }}</span>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<p-popover #userMenu styleClass="mobile-centered-popover" [appendTo]="'body'">
+  <div class="min-w-[240px] p-2">
+    <div
+      class="flex items-center gap-3 border-b border-surface-200 px-2 pb-3 dark:border-surface-700"
+    >
+      <span class="mobile-avatar-initials mobile-avatar-large">{{ initials() }}</span>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold text-surface-900 dark:text-surface-100">
+          {{ currentUser()?.legalName || 'Cliente' }}
+        </p>
+        <p class="truncate text-xs text-surface-500 dark:text-surface-400">
+          {{ currentUser()?.rif || '' }}
+        </p>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1 pt-2">
+      <button
+        type="button"
+        class="mobile-user-action text-surface-700 dark:text-surface-200"
+        (click)="goToProfile()"
+      >
+        <i class="pi pi-user text-primary"></i>
+        <span>Mi perfil</span>
+      </button>
+      <div class="mobile-user-action mobile-user-theme text-surface-700 dark:text-surface-200">
+        <div class="flex items-center gap-3">
+          <i
+            [class]="theme.isDarkMode() ? 'pi pi-moon' : 'pi pi-sun'"
+            class="text-surface-600 dark:text-surface-400"
+          ></i>
+          <span>Modo oscuro</span>
+        </div>
+        <p-toggleswitch [ngModel]="theme.isDarkMode()" (ngModelChange)="setDarkMode($event)" />
+      </div>
+      <button type="button" class="mobile-user-action mobile-user-logout" (click)="logout()">
+        <i class="pi pi-sign-out"></i>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </div>
+</p-popover>
+
+<ion-content id="portal-mobile-content">
+  <div class="mobile-page">
+    <router-outlet />
+  </div>
+</ion-content>
+
+<ion-footer>
+  <div class="mobile-bottom-nav">
+    @for (item of bottomNavItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="mobile-bottom-nav-active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="mobile-bottom-nav-item"
+      >
+        <i [class]="item.icon" class="text-lg"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </div>
+</ion-footer>
+
+<p-toast position="top-center" />

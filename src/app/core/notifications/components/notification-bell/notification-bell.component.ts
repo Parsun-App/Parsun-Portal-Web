@@ -1,4 +1,12 @@
-import { Component, inject, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  signal,
+  ViewChild,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
@@ -21,6 +29,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   private readonly api = inject(NotificationApiService);
   private readonly wsService = inject(NotificationWebSocketService);
   private readonly destinationResolver = inject(NotificationDestinationResolver);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
   @ViewChild('panel') panel!: Popover;
@@ -50,6 +59,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   togglePanel(event: Event): void {
     this.panel.toggle(event);
+    this.cdr.detectChanges();
     if (this.notifications().length === 0) {
       this.loadNotifications();
     }
