@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  untracked,
   inject,
   input,
   model,
@@ -10,6 +12,8 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
@@ -50,6 +54,7 @@ export class ProductSelectorDialogComponent {
   private readonly productsApi = inject(ProductsApiService);
 
   readonly visible = model(false);
+  readonly dialogVisible = signal(false);
   readonly excludedProductIds = input<readonly string[]>([]);
   readonly selectionConfirmed = output<ProductSelectorResult[]>();
 
@@ -66,6 +71,17 @@ export class ProductSelectorDialogComponent {
   readonly selections = signal<ProductSelectorResult[]>([]);
 
   private categoriesLoaded = false;
+  private opening = false;
+
+  constructor() {
+    effect(() => {
+      if (this.visible()) {
+        untracked(() => this.onShow());
+      } else {
+        this.dialogVisible.set(false);
+      }
+    });
+  }
 
   readonly visibleProducts = computed(() => {
     const excluded = new Set(this.excludedProductIds());
@@ -83,12 +99,38 @@ export class ProductSelectorDialogComponent {
   );
 
   onShow(): void {
+    if (this.opening) return;
+    this.opening = true;
     this.selections.set([]);
     this.searchTerm.set('');
     this.selectedCategory.set(null);
     this.page.set(0);
-    this.loadCategories();
-    this.loadProducts();
+
+    const categories$ = this.categoriesLoaded
+      ? of(null)
+      : this.productsApi.list(undefined, undefined, 0, 100).pipe(
+          tap((response) => this.applyCategories(response)),
+          catchError(() => of(null)),
+        );
+    const products$ = this.productsApi.list(undefined, undefined, 0, this.pageSize).pipe(
+      tap((response) => this.applyProducts(response)),
+      catchError(() => {
+        this.products.set([]);
+        this.totalElements.set(0);
+        return of(null);
+      }),
+    );
+
+    forkJoin([categories$, products$]).subscribe(() => {
+      this.opening = false;
+      if (this.visible()) {
+        this.dialogVisible.set(true);
+      }
+    });
+  }
+
+  onDialogHidden(): void {
+    this.visible.set(false);
   }
 
   onSearch(term: string): void {
@@ -188,23 +230,22 @@ export class ProductSelectorDialogComponent {
       : `${base} bg-transparent`;
   }
 
-  private loadCategories(): void {
-    if (this.categoriesLoaded) return;
-    this.productsApi.list(undefined, undefined, 0, 100).subscribe({
-      next: (response) => {
-        const seen = new Set<string>();
-        const options: CategoryOption[] = [{ label: 'Todas las categorías', value: null }];
-        for (const product of response.content) {
-          if (product.categoryId && !seen.has(product.categoryId)) {
-            seen.add(product.categoryId);
-            options.push({ label: product.categoryName, value: product.categoryId });
-          }
-        }
-        this.categoryOptions.set(options);
-        this.categoriesLoaded = true;
-      },
-      error: () => undefined,
-    });
+  private applyCategories(response: { content: PortalProduct[] }): void {
+    const seen = new Set<string>();
+    const options: CategoryOption[] = [{ label: 'Todas las categorías', value: null }];
+    for (const product of response.content) {
+      if (product.categoryId && !seen.has(product.categoryId)) {
+        seen.add(product.categoryId);
+        options.push({ label: product.categoryName, value: product.categoryId });
+      }
+    }
+    this.categoryOptions.set(options);
+    this.categoriesLoaded = true;
+  }
+
+  private applyProducts(response: { content: PortalProduct[]; totalElements: number }): void {
+    this.products.set(response.content);
+    this.totalElements.set(response.totalElements);
   }
 
   private loadProducts(): void {
@@ -218,8 +259,7 @@ export class ProductSelectorDialogComponent {
       )
       .subscribe({
         next: (response) => {
-          this.products.set(response.content);
-          this.totalElements.set(response.totalElements);
+          this.applyProducts(response);
           this.loading.set(false);
         },
         error: () => {

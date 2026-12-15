@@ -3,7 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { InvoicesPageComponent } from '@features/invoices/pages/invoices-page.component';
 import { InvoicesService } from '@features/invoices/services/application/invoices.service';
@@ -167,6 +167,30 @@ describe('InvoicesPageComponent', () => {
     component.openPayDialog(INVOICES[0]);
 
     expect(paymentsApiMock.checkPendingPayment).toHaveBeenCalledWith('i1');
+  });
+
+  it('does not open the payment dialog until the pending payment check finishes', () => {
+    const pending$ = new Subject<never[]>();
+    paymentsApiMock.checkPendingPayment.mockReturnValue(pending$);
+
+    component.openPayDialog(INVOICES[0]);
+    expect(component.payDialogVisible()).toBe(false);
+
+    pending$.next([]);
+    pending$.complete();
+    expect(component.payDialogVisible()).toBe(true);
+  });
+
+  it('waits for the pending payment check before opening the pay-all dialog', () => {
+    const pending$ = new Subject<never[]>();
+    paymentsApiMock.checkPendingPayment.mockReturnValue(pending$);
+
+    component.openPayAll();
+    expect(component.payAllDialogVisible()).toBe(false);
+
+    pending$.next([]);
+    pending$.complete();
+    expect(component.payAllDialogVisible()).toBe(true);
   });
 
   it('should expose the pending payment returned for the invoice being paid', () => {

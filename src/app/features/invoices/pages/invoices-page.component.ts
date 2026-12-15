@@ -226,9 +226,15 @@ export class InvoicesPageComponent implements OnInit {
     this.payReference.set('');
     this.payFile.set(null);
     this.payPendingPayment.set(null);
-    this.payDialogVisible.set(true);
     this.paymentsApi.checkPendingPayment(invoice.id).subscribe({
-      next: (payments) => this.payPendingPayment.set(payments[0] ?? null),
+      next: (payments) => {
+        this.payPendingPayment.set(payments[0] ?? null);
+        this.payDialogVisible.set(true);
+      },
+      error: () => {
+        this.payPendingPayment.set(null);
+        this.payDialogVisible.set(true);
+      },
     });
   }
 
@@ -280,9 +286,15 @@ export class InvoicesPageComponent implements OnInit {
     this.payAllReference.set('');
     this.payAllFile.set(null);
     this.payAllPendingPayment.set(null);
-    this.payAllDialogVisible.set(true);
     this.paymentsApi.checkPendingPayment().subscribe({
-      next: (payments) => this.payAllPendingPayment.set(payments[0] ?? null),
+      next: (payments) => {
+        this.payAllPendingPayment.set(payments[0] ?? null);
+        this.payAllDialogVisible.set(true);
+      },
+      error: () => {
+        this.payAllPendingPayment.set(null);
+        this.payAllDialogVisible.set(true);
+      },
     });
   }
 
@@ -375,10 +387,7 @@ export class InvoicesPageComponent implements OnInit {
   }
 
   invoicePayable(invoice: PortalInvoiceList): number {
-    return Math.max(
-      0,
-      invoice.total - invoice.paidAmount - (invoice.pendingApprovalAmount || 0),
-    );
+    return Math.max(0, invoice.total - invoice.paidAmount - (invoice.pendingApprovalAmount || 0));
   }
   parseDate(dateStr: string): Date {
     return new Date(dateStr + 'T00:00:00');

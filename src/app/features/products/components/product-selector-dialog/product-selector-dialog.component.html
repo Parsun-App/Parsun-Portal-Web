@@ -1,13 +1,13 @@
 <p-dialog
   [focusOnShow]="false"
-  [(visible)]="visible"
+  [(visible)]="dialogVisible"
   [modal]="true"
   [appendTo]="'body'"
   [baseZIndex]="1200"
   [style]="{ width: 'min(46rem, calc(100vw - 1.5rem))' }"
   [draggable]="false"
   styleClass="portal-detail-dialog"
-  (onShow)="onShow()"
+  (onHide)="onDialogHidden()"
 >
   <ng-template pTemplate="header">
     <div class="flex min-w-0 flex-1 items-center gap-3">

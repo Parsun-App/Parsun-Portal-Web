@@ -58,6 +58,17 @@ describe('PdfViewerService', () => {
     expect(downloadBlob).toHaveBeenCalledWith(blob, 'catalogo.pdf');
   });
 
+  it('keeps the dialog hidden until the PDF blob finishes loading', () => {
+    const { service, http } = configure(false);
+    const blob = new Blob(['pdf'], { type: 'application/pdf' });
+
+    service.open({ url: '/api/pdf', title: 'Documento', fileName: 'doc.pdf' });
+    expect(service.visible()).toBe(false);
+
+    http.expectOne('/api/pdf').flush(blob);
+    expect(service.visible()).toBe(true);
+  });
+
   it('uses the native download path when opening in browser on native', () => {
     const { service, http, downloadBlob } = configure(true);
     const blob = new Blob(['pdf'], { type: 'application/pdf' });

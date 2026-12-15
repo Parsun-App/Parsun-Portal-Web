@@ -40,7 +40,7 @@ export class PdfViewerService {
 
     this.state.update((s) => ({
       ...s,
-      visible: true,
+      visible: false,
       loading: true,
       error: null,
       config,
@@ -59,6 +59,7 @@ export class PdfViewerService {
         const blobUrl = URL.createObjectURL(blob);
         this.state.update((s) => ({
           ...s,
+          visible: true,
           loading: false,
           pdfBlobUrl: blobUrl,
         }));
@@ -66,6 +67,7 @@ export class PdfViewerService {
       error: () => {
         this.state.update((s) => ({
           ...s,
+          visible: true,
           loading: false,
           error: 'Error al cargar el documento PDF. Por favor, intente nuevamente.',
         }));
