@@ -7,7 +7,6 @@ import {
   OnInit,
   OnDestroy,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -22,7 +21,7 @@ import { Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [CommonModule, ButtonModule, PopoverModule, TooltipModule],
+  imports: [ButtonModule, PopoverModule, TooltipModule],
   templateUrl: './notification-bell.component.html',
 })
 export class NotificationBellComponent implements OnInit, OnDestroy {
