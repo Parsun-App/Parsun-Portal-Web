@@ -9,6 +9,7 @@ import { InvoicesPageComponent } from '@features/invoices/pages/invoices-page.co
 import { InvoicesService } from '@features/invoices/services/application/invoices.service';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { PortalInvoiceList } from '@features/invoices/models';
 
 const INVOICES: PortalInvoiceList[] = [
@@ -172,13 +173,16 @@ describe('InvoicesPageComponent', () => {
   it('does not open the payment dialog until the pending payment check finishes', () => {
     const pending$ = new Subject<never[]>();
     paymentsApiMock.checkPendingPayment.mockReturnValue(pending$);
+    const overlay = TestBed.inject(LoadingOverlayService);
 
     component.openPayDialog(INVOICES[0]);
     expect(component.payDialogVisible()).toBe(false);
+    expect(overlay.loading()).toBe(true);
 
     pending$.next([]);
     pending$.complete();
     expect(component.payDialogVisible()).toBe(true);
+    expect(overlay.loading()).toBe(false);
   });
 
   it('waits for the pending payment check before opening the pay-all dialog', () => {

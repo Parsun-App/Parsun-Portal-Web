@@ -26,9 +26,10 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
 import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
 import { ConfirmationService } from 'primeng/api';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, finalize, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersService } from '@features/orders/services/application/orders.service';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { PortalOrderList } from '@features/orders/models';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { ProductSelectorResult } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
@@ -97,6 +98,7 @@ export class OrdersPageComponent implements OnInit {
   private readonly destroy$ = new Subject<void>();
   readonly colors = PORTAL_MODULE_COLORS;
   private readonly ordersService = inject(OrdersService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
   private readonly productsApi = inject(ProductsApiService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly route = inject(ActivatedRoute);
@@ -217,22 +219,26 @@ export class OrdersPageComponent implements OnInit {
   openEditDialog(id: string): void {
     this.isEditing.set(true);
     this.editingOrderId.set(id);
+    this.loadingOverlay.show();
     this.ensureProductsThenOpen(() => {
-      this.ordersService.loadOrderForEdit(id).subscribe((detail) => {
-        this.notes.set(detail.notes ?? '');
-        const productMap = new Map(this.products().map((p) => [p.id, p]));
-        this.lines.set(
-          detail.lines.map((l) => ({
-            product: productMap.get(l.productId) ?? null,
-            quantity: l.quantity,
-            unitPrice: l.unitPrice,
-          })),
-        );
-        if (this.lines().length === 0) {
-          this.lines.set([this.emptyLine()]);
-        }
-        this.ordersService.openCreateDialog();
-      });
+      this.ordersService
+        .loadOrderForEdit(id)
+        .pipe(finalize(() => this.loadingOverlay.hide()))
+        .subscribe((detail) => {
+          this.notes.set(detail.notes ?? '');
+          const productMap = new Map(this.products().map((p) => [p.id, p]));
+          this.lines.set(
+            detail.lines.map((l) => ({
+              product: productMap.get(l.productId) ?? null,
+              quantity: l.quantity,
+              unitPrice: l.unitPrice,
+            })),
+          );
+          if (this.lines().length === 0) {
+            this.lines.set([this.emptyLine()]);
+          }
+          this.ordersService.openCreateDialog();
+        });
     });
   }
 

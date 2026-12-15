@@ -1,7 +1,9 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { finalize } from 'rxjs';
 import { PdfViewerConfig, PdfViewerState } from '@core/pdf-viewer/models';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { FileDownloadService } from '@core/platform/file-download.service';
 import { PlatformService } from '@core/platform/platform.service';
 
@@ -13,6 +15,7 @@ export class PdfViewerService {
   private sanitizer = inject(DomSanitizer);
   private fileDownload = inject(FileDownloadService);
   private platform = inject(PlatformService);
+  private loadingOverlay = inject(LoadingOverlayService);
 
   private blob: Blob | null = null;
 
@@ -53,26 +56,30 @@ export class PdfViewerService {
       });
     }
 
-    this.http.get(config.url, { params, responseType: 'blob' }).subscribe({
-      next: (blob) => {
-        this.blob = blob;
-        const blobUrl = URL.createObjectURL(blob);
-        this.state.update((s) => ({
-          ...s,
-          visible: true,
-          loading: false,
-          pdfBlobUrl: blobUrl,
-        }));
-      },
-      error: () => {
-        this.state.update((s) => ({
-          ...s,
-          visible: true,
-          loading: false,
-          error: 'Error al cargar el documento PDF. Por favor, intente nuevamente.',
-        }));
-      },
-    });
+    this.loadingOverlay.show();
+    this.http
+      .get(config.url, { params, responseType: 'blob' })
+      .pipe(finalize(() => this.loadingOverlay.hide()))
+      .subscribe({
+        next: (blob) => {
+          this.blob = blob;
+          const blobUrl = URL.createObjectURL(blob);
+          this.state.update((s) => ({
+            ...s,
+            visible: true,
+            loading: false,
+            pdfBlobUrl: blobUrl,
+          }));
+        },
+        error: () => {
+          this.state.update((s) => ({
+            ...s,
+            visible: true,
+            loading: false,
+            error: 'Error al cargar el documento PDF. Por favor, intente nuevamente.',
+          }));
+        },
+      });
   }
 
   close(): void {

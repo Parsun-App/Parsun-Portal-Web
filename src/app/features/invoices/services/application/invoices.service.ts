@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { catchError, of, tap } from 'rxjs';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { catchError, of, tap, finalize } from 'rxjs';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import { PortalInvoiceList, PortalInvoiceDetail } from '@features/invoices/models';
 import { INVOICES_MESSAGES } from '@features/invoices/messages/invoices.messages';
@@ -10,6 +11,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 export class InvoicesService {
   private readonly api = inject(InvoicesApiService);
   private readonly messageService = inject(MessageService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
   private loadTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly loading = signal(false);
@@ -99,6 +101,7 @@ export class InvoicesService {
   }
 
   openDetail(id: string): void {
+    this.loadingOverlay.show();
     this.api
       .getById(id)
       .pipe(
@@ -110,6 +113,7 @@ export class InvoicesService {
           this.messageService.add(INVOICES_MESSAGES.detailError);
           return of(null as unknown as PortalInvoiceDetail);
         }),
+        finalize(() => this.loadingOverlay.hide()),
       )
       .subscribe();
   }

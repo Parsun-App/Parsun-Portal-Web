@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { Subject, catchError, of, takeUntil, tap } from 'rxjs';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { Subject, catchError, of, takeUntil, tap, finalize } from 'rxjs';
 import {
   QuotesApiService,
   CreateQuoteRequest,
@@ -26,6 +27,7 @@ const EMPTY_PAGE: PagedResponse<PortalQuoteList> = {
 export class QuotesService {
   private readonly api = inject(QuotesApiService);
   private readonly messageService = inject(MessageService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
   private loadTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly loading = signal(false);
@@ -139,6 +141,7 @@ export class QuotesService {
   }
 
   openDetail(id: string): void {
+    this.loadingOverlay.show();
     this.api
       .getById(id)
       .pipe(
@@ -150,6 +153,7 @@ export class QuotesService {
           this.messageService.add(QUOTES_MESSAGES.detailError);
           return of(null as unknown as PortalQuoteDetail);
         }),
+        finalize(() => this.loadingOverlay.hide()),
       )
       .subscribe();
   }

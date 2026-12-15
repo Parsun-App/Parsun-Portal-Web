@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of, Subject } from 'rxjs';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { PortalProduct } from '@features/products/models';
 import { ProductSelectorDialogComponent } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
@@ -90,18 +91,22 @@ describe('ProductSelectorDialogComponent', () => {
     const categories$ = new Subject<ReturnType<typeof paged>>();
     const products$ = new Subject<ReturnType<typeof paged>>();
     productsApiMock.list.mockReturnValueOnce(categories$).mockReturnValueOnce(products$);
+    const overlay = TestBed.inject(LoadingOverlayService);
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
 
     expect(component.dialogVisible()).toBe(false);
+    expect(overlay.loading()).toBe(true);
 
     categories$.next(paged(PRODUCTS));
     categories$.complete();
     expect(component.dialogVisible()).toBe(false);
+    expect(overlay.loading()).toBe(true);
 
     products$.next(paged(PRODUCTS));
     products$.complete();
     expect(component.dialogVisible()).toBe(true);
+    expect(overlay.loading()).toBe(false);
   });
 
   it('searches and filters by category through the API', () => {

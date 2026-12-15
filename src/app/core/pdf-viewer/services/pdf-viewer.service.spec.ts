@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PdfViewerService } from '@core/pdf-viewer/services/pdf-viewer.service';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { FileDownloadService } from '@core/platform/file-download.service';
 import { PlatformService } from '@core/platform/platform.service';
 
@@ -62,11 +63,14 @@ describe('PdfViewerService', () => {
     const { service, http } = configure(false);
     const blob = new Blob(['pdf'], { type: 'application/pdf' });
 
+    const overlay = TestBed.inject(LoadingOverlayService);
     service.open({ url: '/api/pdf', title: 'Documento', fileName: 'doc.pdf' });
     expect(service.visible()).toBe(false);
+    expect(overlay.loading()).toBe(true);
 
     http.expectOne('/api/pdf').flush(blob);
     expect(service.visible()).toBe(true);
+    expect(overlay.loading()).toBe(false);
   });
 
   it('uses the native download path when opening in browser on native', () => {

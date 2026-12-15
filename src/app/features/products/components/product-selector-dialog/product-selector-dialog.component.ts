@@ -19,6 +19,7 @@ import { DialogModule } from 'primeng/dialog';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { PortalProduct } from '@features/products/models';
 import { SearchFieldComponent } from '@shared/components/ui';
@@ -52,6 +53,7 @@ interface CategoryOption {
 })
 export class ProductSelectorDialogComponent {
   private readonly productsApi = inject(ProductsApiService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
 
   readonly visible = model(false);
   readonly dialogVisible = signal(false);
@@ -101,6 +103,7 @@ export class ProductSelectorDialogComponent {
   onShow(): void {
     if (this.opening) return;
     this.opening = true;
+    this.loadingOverlay.show();
     this.selections.set([]);
     this.searchTerm.set('');
     this.selectedCategory.set(null);
@@ -122,6 +125,7 @@ export class ProductSelectorDialogComponent {
     );
 
     forkJoin([categories$, products$]).subscribe(() => {
+      this.loadingOverlay.hide();
       this.opening = false;
       if (this.visible()) {
         this.dialogVisible.set(true);
