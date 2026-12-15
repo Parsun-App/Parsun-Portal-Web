@@ -64,7 +64,7 @@ docker compose --profile dev up --build --renew-anon-volumes -d
 
 ## Mobile app
 
-The same codebase ships as a native Android/iOS app through Ionic and Capacitor. See [docs/MOBILE.md](docs/MOBILE.md) for architecture, build, and device testing instructions.
+The same codebase ships as a native Android/iOS app through Ionic and Capacitor and as a desktop app through Tauri 2. See [docs/MOBILE.md](docs/MOBILE.md) and [docs/DESKTOP.md](docs/DESKTOP.md) for architecture, build, and testing instructions.
 
 ```bash
 bun run build:mobile
