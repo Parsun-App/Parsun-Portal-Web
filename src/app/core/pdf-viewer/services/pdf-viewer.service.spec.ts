@@ -6,24 +6,33 @@ import { PdfViewerService } from '@core/pdf-viewer/services/pdf-viewer.service';
 import { FileDownloadService } from '@core/platform/file-download.service';
 import { PlatformService } from '@core/platform/platform.service';
 
-function configure(isNative: boolean): {
+function configure(
+  isNative: boolean,
+  isTauri = false,
+): {
   service: PdfViewerService;
   http: HttpTestingController;
   downloadBlob: ReturnType<typeof vi.fn>;
+  openInSystemViewer: ReturnType<typeof vi.fn>;
 } {
   const downloadBlob = vi.fn().mockResolvedValue(undefined);
+  const openInSystemViewer = vi.fn().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
-      { provide: PlatformService, useValue: { isNativePlatform: () => isNative } },
-      { provide: FileDownloadService, useValue: { download: downloadBlob } },
+      {
+        provide: PlatformService,
+        useValue: { isNativePlatform: () => isNative, isTauri: () => isTauri },
+      },
+      { provide: FileDownloadService, useValue: { download: downloadBlob, openInSystemViewer } },
     ],
   });
   return {
     service: TestBed.inject(PdfViewerService),
     http: TestBed.inject(HttpTestingController),
     downloadBlob,
+    openInSystemViewer,
   };
 }
 
@@ -60,6 +69,21 @@ describe('PdfViewerService', () => {
     service.openInBrowser();
 
     expect(downloadBlob).toHaveBeenCalledWith(blob, 'doc.pdf');
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens the saved document with the system viewer on Tauri desktop', () => {
+    const { service, http, downloadBlob, openInSystemViewer } = configure(false, true);
+    const blob = new Blob(['pdf'], { type: 'application/pdf' });
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+
+    service.open({ url: '/api/pdf', title: 'Documento', fileName: 'doc.pdf' });
+    http.expectOne('/api/pdf').flush(blob);
+
+    service.openInBrowser();
+
+    expect(openInSystemViewer).toHaveBeenCalledWith(blob, 'doc.pdf');
+    expect(downloadBlob).not.toHaveBeenCalled();
     expect(open).not.toHaveBeenCalled();
   });
 

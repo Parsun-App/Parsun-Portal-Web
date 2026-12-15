@@ -3,19 +3,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FileDownloadService } from '@core/platform/file-download.service';
 import { NativeDocumentService } from '@core/platform/native-document.service';
 import { PlatformService } from '@core/platform/platform.service';
+import { TauriDocumentService } from '@core/platform/tauri-document.service';
 
-function configure(isNative: boolean): {
+function configure(
+  isNative: boolean,
+  isTauri = false,
+): {
   service: FileDownloadService;
   shareBlob: ReturnType<typeof vi.fn>;
+  saveBlob: ReturnType<typeof vi.fn>;
 } {
   const shareBlob = vi.fn().mockResolvedValue(undefined);
+  const saveBlob = vi.fn().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
-      { provide: PlatformService, useValue: { isNativePlatform: () => isNative } },
+      {
+        provide: PlatformService,
+        useValue: { isNativePlatform: () => isNative, isTauri: () => isTauri },
+      },
       { provide: NativeDocumentService, useValue: { shareBlob } },
+      { provide: TauriDocumentService, useValue: { saveBlob } },
     ],
   });
-  return { service: TestBed.inject(FileDownloadService), shareBlob };
+  return { service: TestBed.inject(FileDownloadService), shareBlob, saveBlob };
 }
 
 describe('FileDownloadService', () => {
@@ -48,5 +58,26 @@ describe('FileDownloadService', () => {
 
     expect(shareBlob).toHaveBeenCalledWith(blob, 'catalogo.pdf');
     expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('delegates to the Tauri document service on desktop', async () => {
+    const { service, saveBlob, shareBlob } = configure(false, true);
+    const blob = new Blob(['pdf']);
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL');
+
+    await service.download(blob, 'catalogo.pdf');
+
+    expect(saveBlob).toHaveBeenCalledWith(blob, 'catalogo.pdf');
+    expect(shareBlob).not.toHaveBeenCalled();
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('opens the saved document in the system viewer on Tauri', async () => {
+    const { service, saveBlob } = configure(false, true);
+    const blob = new Blob(['pdf']);
+
+    await service.openInSystemViewer(blob, 'catalogo.pdf');
+
+    expect(saveBlob).toHaveBeenCalledWith(blob, 'catalogo.pdf', true);
   });
 });

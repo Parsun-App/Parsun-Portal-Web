@@ -1,11 +1,15 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Capacitor } from '@capacitor/core';
+import { isTauri } from '@tauri-apps/api/core';
 import { MOBILE_SHELL_OVERRIDE_KEY, PlatformService } from '@core/platform/platform.service';
+
+vi.mock('@tauri-apps/api/core', () => ({ isTauri: vi.fn(() => false) }));
 
 describe('PlatformService', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
+    vi.mocked(isTauri).mockReturnValue(false);
   });
 
   it('reports web platform by default', () => {
@@ -37,6 +41,18 @@ describe('PlatformService', () => {
 
     expect(service.isIos()).toBe(true);
     expect(service.isAndroid()).toBe(false);
+  });
+
+  it('reports Tauri desktop and keeps the desktop shell even with the dev override', () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('web');
+    localStorage.setItem(MOBILE_SHELL_OVERRIDE_KEY, 'true');
+
+    const service = new PlatformService();
+
+    expect(service.isTauri()).toBe(true);
+    expect(service.useMobileShell()).toBe(false);
   });
 
   it('enables the mobile shell override only when the dev flag is set', () => {

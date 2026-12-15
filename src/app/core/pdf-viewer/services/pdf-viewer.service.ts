@@ -91,6 +91,12 @@ export class PdfViewerService {
   }
 
   openInBrowser(): void {
+    if (this.platform.isTauri()) {
+      if (!this.blob || !this.state().config) return;
+      const fileName = this.state().config?.fileName || DEFAULT_FILE_NAME;
+      void this.fileDownload.openInSystemViewer(this.blob, fileName);
+      return;
+    }
     if (this.platform.isNativePlatform()) {
       this.download();
       return;

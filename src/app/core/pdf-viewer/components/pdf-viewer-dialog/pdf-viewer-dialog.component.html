@@ -23,7 +23,7 @@
       </span>
 
       <div class="flex gap-1 sm:gap-2 flex-shrink-0">
-        @if (isMobile()) {
+        @if (isMobile() || isTauri) {
           <p-button
             icon="pi pi-download"
             [rounded]="true"
@@ -104,7 +104,7 @@
         <p-button label="Cerrar" severity="secondary" (onClick)="onClose()" />
       </div>
     } @else if (pdfService.pdfSafeUrl()) {
-      @if (isMobile()) {
+      @if (isMobile() || isTauri) {
         <div class="flex flex-col items-center justify-center gap-6 p-6 text-center h-full">
           <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
             <i class="pi pi-file-pdf text-4xl text-primary"></i>
@@ -115,8 +115,7 @@
               Documento listo
             </h3>
             <p class="text-sm text-surface-600 dark:text-surface-400 max-w-xs">
-              Para una mejor experiencia en m&oacute;viles, abre el documento en tu navegador o
-              desc&aacute;rgalo.
+              Abre el documento con el visor del sistema o desc&aacute;rgalo.
             </p>
           </div>
 

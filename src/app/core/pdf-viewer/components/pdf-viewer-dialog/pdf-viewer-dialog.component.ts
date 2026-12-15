@@ -15,6 +15,7 @@ import { PlatformService } from '@core/platform/platform.service';
 export class PdfViewerDialogComponent implements OnInit, OnDestroy {
   protected pdfService = inject(PdfViewerService);
   private readonly platform = inject(PlatformService);
+  protected readonly isTauri = this.platform.isTauri();
 
   isMobile = signal<boolean>(false);
   isSmallScreen = signal<boolean>(false);

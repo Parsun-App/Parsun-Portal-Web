@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+import { isTauri as detectTauri } from '@tauri-apps/api/core';
 import { environment } from '@env/environment';
 
 export const MOBILE_SHELL_OVERRIDE_KEY = 'portal.mobileShell';
@@ -8,9 +9,14 @@ export const MOBILE_SHELL_OVERRIDE_KEY = 'portal.mobileShell';
 export class PlatformService {
   private readonly native = Capacitor.isNativePlatform();
   private readonly currentPlatform = Capacitor.getPlatform();
+  private readonly tauri = detectTauri();
 
   isNativePlatform(): boolean {
     return this.native;
+  }
+
+  isTauri(): boolean {
+    return this.tauri;
   }
 
   isAndroid(): boolean {
@@ -26,6 +32,7 @@ export class PlatformService {
   }
 
   useMobileShell(): boolean {
+    if (this.tauri) return false;
     if (this.native) return true;
     if (environment.production) return false;
     return this.readMobileShellOverride();
