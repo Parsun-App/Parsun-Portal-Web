@@ -6,6 +6,7 @@ import {
   ViewChild,
   OnInit,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
@@ -22,6 +23,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'app-notification-bell',
   standalone: true,
   imports: [ButtonModule, PopoverModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './notification-bell.component.html',
 })
 export class NotificationBellComponent implements OnInit, OnDestroy {

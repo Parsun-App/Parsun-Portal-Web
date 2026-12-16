@@ -8,7 +8,7 @@
   [closable]="!processing()"
   styleClass="portal-form-dialog"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <div class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
@@ -116,15 +116,16 @@
         <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
           >Monto a pagar <span class="text-red-500">*</span></label
         >
-        <p-inputNumber
+        <p-inputnumber
           [(ngModel)]="amount"
           [min]="0.01"
           [max]="fullAmount()"
           mode="currency"
           currency="USD"
           locale="en-US"
-          styleClass="w-full"
+          class="w-full"
           inputStyleClass="w-full"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
       <div>
@@ -136,8 +137,9 @@
           [(ngModel)]="methodId"
           optionLabel="name"
           optionValue="id"
-          styleClass="w-full"
+          class="w-full"
           [appendTo]="'body'"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
       <div>
@@ -148,15 +150,22 @@
           [readonlyInput]="true"
           [(ngModel)]="paymentDate"
           dateFormat="dd/mm/yy"
-          styleClass="w-full"
+          class="w-full"
           [appendTo]="'body'"
+          [ngModelOptions]="{ standalone: true }"
         />
       </div>
       <div class="sm:col-span-2">
         <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
           >Referencia <span class="text-red-500">*</span></label
         >
-        <input pInputText [(ngModel)]="reference" class="w-full" placeholder="N° de referencia" />
+        <input
+          pInputText
+          [(ngModel)]="reference"
+          class="w-full"
+          placeholder="N° de referencia"
+          [ngModelOptions]="{ standalone: true }"
+        />
         <p class="mt-1 text-[11px] text-surface-400">Obligatoria si no adjuntas comprobante</p>
       </div>
       <div class="sm:col-span-2">
@@ -167,7 +176,7 @@
           mode="basic"
           accept="image/*,.pdf"
           [maxFileSize]="10000000"
-          (onSelect)="fileSelected.emit($event)"
+          (onSelect)="onFileSelect($event)"
           chooseLabel="Adjuntar comprobante"
         />
         <p class="mt-1 text-[11px] text-surface-400">Obligatorio si no indicas referencia</p>
@@ -175,7 +184,7 @@
     </div>
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #footer>
     <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
       <p-button
         label="Cancelar"

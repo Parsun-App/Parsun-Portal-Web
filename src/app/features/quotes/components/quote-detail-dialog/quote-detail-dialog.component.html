@@ -9,7 +9,7 @@
   [draggable]="false"
   styleClass="portal-detail-dialog"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <div class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
@@ -118,8 +118,8 @@
       <div
         class="hidden overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700 md:block"
       >
-        <p-table [value]="quote.lines" styleClass="w-full" dataKey="id">
-          <ng-template pTemplate="header">
+        <p-table [value]="quote.lines" class="w-full" dataKey="id">
+          <ng-template #header>
             <tr>
               <th>Producto</th>
               <th class="text-right">Cant.</th>
@@ -127,7 +127,7 @@
               <th class="text-right">Total</th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-line>
+          <ng-template #body let-line>
             <tr>
               <td>
                 <span class="font-medium text-surface-800 dark:text-surface-100">{{
@@ -154,7 +154,7 @@
     </div>
   }
 
-  <ng-template pTemplate="footer">
+  <ng-template #footer>
     <div class="flex w-full flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap gap-1">
         @if (detail(); as quote) {

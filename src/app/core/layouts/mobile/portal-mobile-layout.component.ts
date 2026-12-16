@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, ViewChild, computed, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+  computed,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular';
@@ -28,6 +35,7 @@ import { ThemeService } from '@core/theme/theme.service';
     NotificationBellComponent,
   ],
   templateUrl: './portal-mobile-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./portal-mobile-layout.component.css'],
 })
 export class MobilePortalLayoutComponent {

@@ -39,6 +39,6 @@ describe('ListFiltersComponent', () => {
 
     const popover = fixture.debugElement.query(By.directive(Popover)).componentInstance as Popover;
 
-    expect(popover.focusOnShow).toBe(false);
+    expect(popover.focusOnShow()).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import type { TablePageEvent } from 'primeng/table';
@@ -78,7 +78,7 @@ describe('ProductsPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProductsPageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         { provide: ProductsService, useValue: serviceMock },
       ],

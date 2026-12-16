@@ -6,17 +6,17 @@ Verification of which structures in `Parsun-Portal-Web` can move to Rust-based t
 
 | Concern         | Current setup                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------- |
-| Framework       | Angular 21.2.19, CLI and build 21.2.19                                                         |
-| Language        | TypeScript 5.9 strict                                                                          |
-| Build           | `@angular/build:application` with esbuild 0.27.3 and Vite 7.3.6                                |
-| Package manager | Bun 1.3.3 in `packageManager`, `angular.json`, CI, and Dockerfiles                             |
+| Framework       | Angular 22.3.3, CLI and build 22.3.1                                                           |
+| Language        | TypeScript 6.0 strict                                                                          |
+| Build           | `@angular/build:application` with esbuild 0.28.2, Vite 8.3.8 and Rolldown 1.3.1                |
+| Package manager | Bun 1.4.5 in `packageManager`, `angular.json`, CI, and Dockerfiles                             |
 | Toolchain       | Vite+ 1.11.0: Vite 8.4.4 core/Rolldown, Vitest 5.1.2, Oxlint 1.98.0, Oxfmt 0.83.0              |
 | Tests           | Vite+ test runner (Vitest 5.1.2) with `@analogjs/vite-plugin-angular`                          |
 | Styling         | Tailwind CSS 4.3 through `@tailwindcss/postcss`                                                |
 | Formatting      | Oxfmt; Oxlint enabled through `vp check`                                                       |
 | Desktop         | Tauri 2 with Rust 1.92, plugins `log`, `dialog`, `fs`, and `opener`                            |
 | Mobile          | Capacitor 9 and Ionic 9 with Android and iOS projects                                          |
-| Deployment      | Static SPA served by `static-web-server` 2.44.4 (Rust) from an `oven/bun:1.3.3-alpine` builder |
+| Deployment      | Static SPA served by `static-web-server` 2.44.4 (Rust) from an `oven/bun:1.4.5-alpine` builder |
 
 Bun is already adopted across the repository. Bun is implemented in Zig with JavaScriptCore, not Rust, so there is no further Rust gain from the package manager.
 
@@ -35,7 +35,7 @@ Rust components already present:
 
 Status: applied.
 
-The production `Dockerfile` builds with `oven/bun:1.3.3-alpine`, installs `bun.lock` with `--frozen-lockfile`, and serves the Angular browser bundle with `joseluisq/static-web-server:2.44.4-alpine`. The runtime maps the platform `PORT` variable to `SERVER_PORT`, enables SPA fallback, compression, and the `/health` endpoint. `Dockerfile.dev` and `Dockerfile.test` also use the Bun image and frozen lockfile.
+The production `Dockerfile` builds with `oven/bun:1.4.5-alpine`, installs `bun.lock` with `--frozen-lockfile`, and serves the Angular browser bundle with `joseluisq/static-web-server:2.44.4-alpine`. The runtime maps the platform `PORT` variable to `SERVER_PORT`, enables SPA fallback, compression, and the `/health` endpoint. `Dockerfile.dev` and `Dockerfile.test` also use the Bun image and frozen lockfile.
 
 Expected impact: smaller production image, lower memory use, no Node or JavaScript server in production, reproducible installs.
 
@@ -43,11 +43,9 @@ Risk: low.
 
 ### 2. Rolldown chunk optimization and Vite 8 readiness
 
-Status: partially verified.
+Status: applied.
 
-Vite+ uses Vite 8.4.4 and Rolldown for tests and checks. Angular CLI 21.2.19 still pins its own Vite 7.3.6 and esbuild for `ng build`, with Rolldown used for chunk optimization. Production builds were verified. Moving the Angular build itself to Vite 8 requires Angular 22 and TypeScript 6.
-
-Replacing Vite with `rolldown-vite` inside the Angular builder is not supported today.
+Vite+ uses Vite 8.4.4 and Rolldown for tests and checks. Angular 22.3.3 / CLI 22.3.1 runs the application builder with Vite 8.3.8, esbuild 0.28.2 and Rolldown 1.3.1. Production builds were verified.
 
 Risk: low.
 
@@ -101,13 +99,13 @@ Risk: low.
 ## Related cleanup findings
 
 1. `@angular/ssr`, `@angular/platform-server`, `express`, `@types/express`, and `autoprefixer` are declared in `package.json`, but there is no `server.ts` and no `server` target in `angular.json`. Verify and remove unused dependencies.
-2. `angular.json` defines the `test` target with `@angular/build:karma`, while tests run through Vite+. The Karma target is unused legacy configuration.
+2. The legacy Karma `test` target was removed from `angular.json`; tests run through Vite+.
 3. `Dockerfile` now copies `bun.lock` and runs `bun install --frozen-lockfile`. Resolved.
 
 ## Recommended order
 
-1. Replace the production runner with `static-web-server`, use `oven/bun:1.3.3-alpine`, and fix lockfile reproducibility. Done.
-2. Verify Rolldown chunk optimization in production builds and track Angular CLI support for Vite 8. Production build verified; Angular 22 pending.
+1. Replace the production runner with `static-web-server`, use `oven/bun:1.4.5-alpine`, and fix lockfile reproducibility. Done.
+2. Verify Rolldown chunk optimization in production builds and track Angular CLI support for Vite 8. Done with Angular 22.
 3. Adopt Biome or Oxfmt and `oxlint`, then add format and lint checks to CI. Done with Oxfmt and Oxlint.
 4. Move native desktop behavior into custom Tauri commands.
 5. Remove unused SSR and Express dependencies and the legacy Karma target.

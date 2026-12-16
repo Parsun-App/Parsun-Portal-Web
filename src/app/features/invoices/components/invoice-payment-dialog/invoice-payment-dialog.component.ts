@@ -71,6 +71,10 @@ export class InvoicePaymentDialogComponent {
     return this.paymentMethods().find((m) => m.id === pending.paymentMethodId)?.name ?? null;
   });
 
+  onFileSelect(event: { files: File[] | FileList }): void {
+    this.fileSelected.emit({ files: Array.from(event.files) });
+  }
+
   openVoucher(): void {
     const url = this.pendingPayment()?.voucherUrl;
     if (url) {

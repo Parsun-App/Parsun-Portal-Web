@@ -49,7 +49,11 @@
           ></i>
           <span>Modo oscuro</span>
         </div>
-        <p-toggleswitch [ngModel]="theme.isDarkMode()" (ngModelChange)="setDarkMode($event)" />
+        <p-toggleswitch
+          [ngModel]="theme.isDarkMode()"
+          (ngModelChange)="setDarkMode($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
       </div>
       <button type="button" class="mobile-user-action mobile-user-logout" (click)="logout()">
         <i class="pi pi-sign-out"></i>

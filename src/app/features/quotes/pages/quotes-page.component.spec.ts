@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { Subject, of } from 'rxjs';
@@ -136,7 +136,7 @@ describe('QuotesPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [QuotesPageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         { provide: QuotesService, useValue: serviceMock },
         { provide: ProductsApiService, useValue: productsApiMock },

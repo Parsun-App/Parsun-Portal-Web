@@ -1,4 +1,4 @@
-import { Component, inject, computed, ViewChild } from '@angular/core';
+import { Component, inject, computed, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '@features/auth/services/application/auth.service';
@@ -12,6 +12,7 @@ import { ThemeService } from '@core/theme/theme.service';
   selector: 'app-header',
   standalone: true,
   imports: [FormsModule, PopoverModule, ToggleSwitchModule, NotificationBellComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {

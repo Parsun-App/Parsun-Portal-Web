@@ -26,19 +26,21 @@
           optionValue="value"
           placeholder="Todas las categorías"
           class="min-w-0 flex-1"
-          styleClass="!h-11"
+          class="!h-11"
           [showClear]="true"
+          [ngModelOptions]="{ standalone: true }"
         />
         <button
           pButton
           type="button"
-          [icon]="isGridView() ? 'pi pi-list' : 'pi pi-th-large'"
           severity="secondary"
           [outlined]="true"
           [pTooltip]="isGridView() ? 'Vista lista' : 'Vista catálogo'"
           (click)="toggleView()"
           class="!h-11 !w-11 shrink-0 !rounded-xl !p-0"
-        ></button>
+        >
+          <i [class]="isGridView() ? 'pi pi-list' : 'pi pi-th-large'"></i>
+        </button>
       </div>
     </div>
   </div>
@@ -60,21 +62,15 @@
           <div
             class="aspect-square overflow-hidden bg-surface-100 dark:bg-surface-900 flex items-center justify-center"
           >
-            @if (buildPhotoUrl(product.photo); as photoUrl) {
+            @if (photoUrlFor(product); as photoUrl) {
               <p-image
                 [src]="photoUrl"
                 [alt]="product.name"
                 [preview]="true"
                 class="w-full h-full"
                 imageClass="w-full h-full object-cover"
+                (onImageError)="onPhotoError(product)"
               >
-                <ng-template pTemplate="error">
-                  <div
-                    class="flex items-center justify-center w-full h-full bg-surface-100 dark:bg-surface-900"
-                  >
-                    <i class="pi pi-image text-4xl text-surface-400"></i>
-                  </div>
-                </ng-template>
               </p-image>
             } @else {
               <div
@@ -94,7 +90,7 @@
               </div>
             </div>
             <p class="text-xs font-mono text-surface-500">{{ product.code }}</p>
-            <p-tag [value]="product.categoryName" severity="info" styleClass="text-xs self-start" />
+            <p-tag [value]="product.categoryName" severity="info" class="text-xs self-start" />
             <div class="flex items-end justify-between mt-2">
               <span class="text-lg font-bold text-surface-900 dark:text-surface-100">{{
                 product.price | currency: 'USD' : 'symbol'
@@ -119,7 +115,7 @@
         [totalRecords]="totalElements()"
         [rowsPerPageOptions]="[10, 20, 50]"
         (onPageChange)="onGridPageChange($event)"
-        [dropdownAppendTo]="'body'"
+        [appendTo]="'body'"
       ></p-paginator>
     </div>
   } @else {
@@ -131,7 +127,7 @@
             (click)="openDetail(product)"
           >
             <div class="flex items-start gap-3 mb-3">
-              @if (buildPhotoUrl(product.photo); as photoUrl) {
+              @if (photoUrlFor(product); as photoUrl) {
                 <p-image
                   [src]="photoUrl"
                   [alt]="product.name"
@@ -139,15 +135,9 @@
                   height="48"
                   [preview]="true"
                   imageClass="rounded-lg object-cover"
+                  (onImageError)="onPhotoError(product)"
                   class="shrink-0"
                 >
-                  <ng-template pTemplate="error">
-                    <div
-                      class="w-12 h-12 rounded-lg bg-surface-100 dark:bg-surface-700 flex items-center justify-center shrink-0"
-                    >
-                      <i class="pi pi-image text-sm text-surface-400"></i>
-                    </div>
-                  </ng-template>
                 </p-image>
               } @else {
                 <div
@@ -169,7 +159,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between">
-              <p-tag [value]="product.categoryName" severity="info" styleClass="text-xs" />
+              <p-tag [value]="product.categoryName" severity="info" class="text-xs" />
               <span class="text-lg font-bold text-surface-900 dark:text-surface-100 tabular-nums">{{
                 product.price | currency: 'USD' : 'symbol'
               }}</span>
@@ -181,7 +171,7 @@
                   {{ stockLabel(product.availableStock) }}
                 </span>
               } @else {
-                <p-tag value="Agotado" severity="danger" styleClass="text-xs" />
+                <p-tag value="Agotado" severity="danger" class="text-xs" />
               }
             </div>
           </div>
@@ -197,7 +187,7 @@
             [first]="currentPage() * pageSize()"
             (onPageChange)="onMobilePageChange($event)"
             [rowsPerPageOptions]="[10, 20, 50]"
-            [dropdownAppendTo]="'body'"
+            [appendTo]="'body'"
           />
         </div>
       }
@@ -217,11 +207,11 @@
           (onPage)="onPageChange($event)"
           [rowsPerPageOptions]="[10, 20, 50]"
           [paginatorDropdownAppendTo]="'body'"
-          styleClass="w-full"
+          class="w-full"
           [rowHover]="true"
           dataKey="id"
         >
-          <ng-template pTemplate="header">
+          <ng-template #header>
             <tr class="border-b border-surface-200 dark:border-surface-700">
               <th
                 class="text-center px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider w-16"
@@ -258,13 +248,13 @@
               </th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-product>
+          <ng-template #body let-product>
             <tr
               class="border-b border-surface-100 dark:border-surface-800 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors cursor-pointer"
               (click)="openDetail(product)"
             >
               <td class="px-4 py-3 text-center">
-                @if (buildPhotoUrl(product.photo); as photoUrl) {
+                @if (photoUrlFor(product); as photoUrl) {
                   <p-image
                     [src]="photoUrl"
                     [alt]="product.name"
@@ -272,15 +262,9 @@
                     height="40"
                     [preview]="true"
                     imageClass="rounded object-cover"
+                    (onImageError)="onPhotoError(product)"
                     class="inline-block"
                   >
-                    <ng-template pTemplate="error">
-                      <div
-                        class="w-10 h-10 rounded bg-surface-100 dark:bg-surface-700 flex items-center justify-center"
-                      >
-                        <i class="pi pi-image text-sm text-surface-400"></i>
-                      </div>
-                    </ng-template>
                   </p-image>
                 } @else {
                   <div

@@ -1,4 +1,12 @@
-import { Component, inject, signal, HostListener, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  HostListener,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -10,6 +18,7 @@ import { PlatformService } from '@core/platform/platform.service';
   selector: 'app-pdf-viewer-dialog',
   standalone: true,
   imports: [DialogModule, ButtonModule, ProgressSpinnerModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './pdf-viewer-dialog.component.html',
 })
 export class PdfViewerDialogComponent implements OnInit, OnDestroy {

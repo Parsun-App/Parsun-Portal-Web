@@ -61,7 +61,7 @@
                 [value]="getStatusLabel(quote.status)"
                 [severity]="statusSeverity(quote.status)"
                 [rounded]="true"
-                styleClass="text-xs"
+                class="text-xs"
               />
             </div>
             <div class="flex flex-col gap-1.5 text-sm mb-4">
@@ -102,7 +102,7 @@
             [first]="currentPage() * pageSize()"
             (onPageChange)="onMobilePageChange($event)"
             [rowsPerPageOptions]="[10, 20, 50]"
-            [dropdownAppendTo]="'body'"
+            [appendTo]="'body'"
           />
         </div>
       }
@@ -122,11 +122,11 @@
           (onPage)="onPageChange($event)"
           [rowsPerPageOptions]="[10, 20, 50]"
           [paginatorDropdownAppendTo]="'body'"
-          styleClass="w-full"
+          class="w-full"
           [rowHover]="true"
           dataKey="id"
         >
-          <ng-template pTemplate="header">
+          <ng-template #header>
             <tr class="border-b border-surface-200 dark:border-surface-700">
               <th
                 class="text-left px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider"
@@ -160,7 +160,7 @@
               </th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-quote>
+          <ng-template #body let-quote>
             <tr
               class="border-b border-surface-100 dark:border-surface-800 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors"
             >
@@ -201,7 +201,7 @@
   (closed)="clearFocus()"
 />
 
-<p-confirmDialog />
+<p-confirmdialog />
 
 <app-quote-form-dialog
   [(visible)]="createDialogVisible"

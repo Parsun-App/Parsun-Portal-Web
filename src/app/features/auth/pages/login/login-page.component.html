@@ -73,6 +73,7 @@
                   placeholder="J-12345678-9"
                   class="w-full pl-10"
                   autocomplete="username"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </div>
             </div>
@@ -97,6 +98,7 @@
                   class="w-full pl-10"
                   (keyup.enter)="login()"
                   autocomplete="current-password"
+                  [ngModelOptions]="{ standalone: true }"
                 />
               </div>
             </div>

@@ -23,19 +23,19 @@ Module-specific references are maintained in [docs/modules/README.md](docs/modul
 - Feature code under `src/app/features`, shared UI under `src/app/shared`, and cross-cutting services under `src/app/core`.
 - Signals for view state and RxJS for API flows.
 - Route guards and HTTP interceptors protect portal resources and attach authentication context.
-- PrimeNG 21 and Tailwind CSS 4 provide the visual system.
+- PrimeNG 22 and Tailwind CSS 4 provide the visual system.
 - The portal consumes portal-scoped API resources; authorization and customer ownership remain enforced by the backend.
 
 ## Runtime stack
 
 | Concern               | Technology                             |
 | --------------------- | -------------------------------------- |
-| Framework             | Angular 21 with standalone components  |
-| Language              | TypeScript 5.9 in strict mode          |
-| UI                    | PrimeNG 21, PrimeIcons, Tailwind CSS 4 |
+| Framework             | Angular 22 with standalone components  |
+| Language              | TypeScript 6.0 in strict mode          |
+| UI                    | PrimeNG 22, PrimeIcons, Tailwind CSS 4 |
 | State and async flows | Angular Signals and RxJS               |
 | Charts                | Chart.js and ng2-charts                |
-| Package manager       | Bun 1.3.3                              |
+| Package manager       | Bun 1.4.5                              |
 | Testing               | Vite+ (Vitest 5) with jsdom            |
 | Lint and formatting   | Vite+ (Oxlint and Oxfmt)               |
 | Runtime               | Docker Compose or Angular CLI          |

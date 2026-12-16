@@ -9,7 +9,7 @@
   styleClass="portal-detail-dialog"
   (onHide)="onDialogHidden()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #header>
     <div class="flex min-w-0 flex-1 items-center gap-3">
       <span
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
@@ -44,10 +44,11 @@
         optionValue="value"
         placeholder="Categoría"
         class="w-full sm:w-64"
-        styleClass="!h-11"
+        class="!h-11"
         scrollHeight="60vh"
         [appendTo]="'body'"
         [showClear]="true"
+        [ngModelOptions]="{ standalone: true }"
       />
     </div>
 
@@ -100,7 +101,7 @@
                   }
                 </div>
                 <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <p-tag [value]="product.categoryName" severity="info" styleClass="text-[11px]" />
+                  <p-tag [value]="product.categoryName" severity="info" class="text-[11px]" />
                   <div class="flex items-center gap-3">
                     <span
                       class="text-xs font-medium"
@@ -201,14 +202,14 @@
           [totalRecords]="totalElements()"
           [first]="page() * pageSize"
           [pageLinkSize]="3"
-          [dropdownAppendTo]="'body'"
+          [appendTo]="'body'"
           (onPageChange)="onPageChange($event)"
         />
       </div>
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #footer>
     <div class="flex w-full items-center gap-2 sm:justify-end">
       <p-button label="Cancelar" [outlined]="true" (click)="cancel()" styleClass="shrink-0" />
       <p-button

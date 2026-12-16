@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, it } from 'vite-plus/test';
@@ -12,7 +12,7 @@ describe('apiUrlInterceptor', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([apiUrlInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([apiUrlInterceptor])),
         provideHttpClientTesting(),
       ],
     });

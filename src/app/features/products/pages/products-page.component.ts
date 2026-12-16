@@ -73,6 +73,7 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
   readonly selectedProduct = signal<PortalProduct | null>(null);
   readonly dialogVisible = signal(false);
   readonly viewMode = signal<ViewMode>('grid');
+  private readonly failedPhotos = signal<ReadonlySet<string>>(new Set());
 
   readonly isMobile = signal(false);
   private readonly mediaQuery = window.matchMedia('(max-width: 767px)');
@@ -117,6 +118,17 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
 
   buildPhotoUrl(photo: string | null): string | null {
     return buildApiFileUrl(photo);
+  }
+
+  photoUrlFor(product: PortalProduct): string | null {
+    if (!product.photo || this.failedPhotos().has(product.photo)) return null;
+    return this.buildPhotoUrl(product.photo);
+  }
+
+  onPhotoError(product: PortalProduct): void {
+    const photo = product.photo;
+    if (!photo) return;
+    this.failedPhotos.update((failed) => new Set(failed).add(photo));
   }
 
   stockLabel(stock: number): string {

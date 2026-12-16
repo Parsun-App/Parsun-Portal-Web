@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { PdfViewerService } from '@core/pdf-viewer/services/pdf-viewer.service';
@@ -20,7 +20,7 @@ function configure(
   const openInSystemViewer = vi.fn().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       provideHttpClientTesting(),
       {
         provide: PlatformService,

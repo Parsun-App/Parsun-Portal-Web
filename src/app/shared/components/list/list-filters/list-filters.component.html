@@ -45,7 +45,8 @@
               optionLabel="label"
               optionValue="value"
               placeholder="Todos"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
           <div class="flex flex-col gap-1">
@@ -57,7 +58,8 @@
               (ngModelChange)="dateFromChanged.emit($event)"
               dateFormat="dd/mm/yy"
               placeholder="DD/MM/AA"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
           <div class="flex flex-col gap-1">
@@ -69,7 +71,8 @@
               (ngModelChange)="dateToChanged.emit($event)"
               dateFormat="dd/mm/yy"
               placeholder="DD/MM/AA"
-              styleClass="w-full"
+              class="w-full"
+              [ngModelOptions]="{ standalone: true }"
             />
           </div>
         </div>

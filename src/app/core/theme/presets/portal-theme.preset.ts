@@ -1,5 +1,5 @@
 import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
+import Aura from '@primeuix/themes/aura-compat';
 
 export const PortalPreset = definePreset(Aura, {
   primitive: {
@@ -30,19 +30,6 @@ export const PortalPreset = definePreset(Aura, {
       800: '#0f2a5e',
       900: '#0b1f4a',
       950: '#07152f',
-    },
-    danger: {
-      50: '#fef2f2',
-      100: '#fee2e2',
-      200: '#fecaca',
-      300: '#fca5a5',
-      400: '#f87171',
-      500: '#b91c2c',
-      600: '#991b1b',
-      700: '#7f1d1d',
-      800: '#641414',
-      900: '#4a0f0f',
-      950: '#2f0909',
     },
   },
 });

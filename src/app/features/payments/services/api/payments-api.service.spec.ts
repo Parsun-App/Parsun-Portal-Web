@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { describe, it, expect, beforeEach, afterEach } from 'vite-plus/test';
 import { environment } from '@env/environment';
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
@@ -21,7 +21,7 @@ describe('PaymentsApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(PaymentsApiService);
