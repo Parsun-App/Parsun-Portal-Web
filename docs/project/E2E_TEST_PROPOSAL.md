@@ -17,26 +17,26 @@ The current smoke suite covers the login shell and unauthenticated redirects onl
 
 ## Routes and API boundaries
 
-| Module | Route | API boundary |
-| --- | --- | --- |
-| Authentication | `/auth/login` | `/api/portal/auth/login`, `/refresh`, `/logout`, `/change-password` |
-| Dashboard | `/dashboard` | `/api/portal/dashboard` |
-| Products | `/products` | `/api/portal/products`, `/catalog/pdf` |
-| Quotes | `/quotes` | `/api/portal/quotes` and quote actions |
-| Orders | `/orders` | `/api/portal/orders` and order actions |
-| Invoices | `/invoices` | `/api/portal/invoices`, `/summary` |
-| Payments | `/payments` | `/api/portal/payments`, `/payment-methods`, `/payments/register`, `/payments/pending-check` |
-| Profile | `/profile` | `/api/portal/profile` and profile/password actions |
+| Module         | Route         | API boundary                                                                                |
+| -------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| Authentication | `/auth/login` | `/api/portal/auth/login`, `/refresh`, `/logout`, `/change-password`                         |
+| Dashboard      | `/dashboard`  | `/api/portal/dashboard`                                                                     |
+| Products       | `/products`   | `/api/portal/products`, `/catalog/pdf`                                                      |
+| Quotes         | `/quotes`     | `/api/portal/quotes` and quote actions                                                      |
+| Orders         | `/orders`     | `/api/portal/orders` and order actions                                                      |
+| Invoices       | `/invoices`   | `/api/portal/invoices`, `/summary`                                                          |
+| Payments       | `/payments`   | `/api/portal/payments`, `/payment-methods`, `/payments/register`, `/payments/pending-check` |
+| Profile        | `/profile`    | `/api/portal/profile` and profile/password actions                                          |
 
 ## Test layers
 
-| Layer | Coverage | Execution |
-| --- | --- | --- |
-| Smoke | Login page, protected-route redirect, portal shell startup. | Every branch and pull request. |
-| Module acceptance | Route, list, detail, forms, filters, validation, errors, and persisted result for each module. | Protected branches and release candidates. |
-| Ownership and security | Customer-scoped data, invalid tokens, 401/403, logout, refresh, and cross-customer IDs. | Every release candidate. |
-| Workflow | Quote → order, order → back-office invoice, invoice → payment proof → back-office validation. | Protected branches and nightly. |
-| Presentation | Mobile layout, accessible names, keyboard actions, dialogs, file upload, and downloads. | Nightly and release candidates. |
+| Layer                  | Coverage                                                                                       | Execution                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Smoke                  | Login page, protected-route redirect, portal shell startup.                                    | Every branch and pull request.             |
+| Module acceptance      | Route, list, detail, forms, filters, validation, errors, and persisted result for each module. | Protected branches and release candidates. |
+| Ownership and security | Customer-scoped data, invalid tokens, 401/403, logout, refresh, and cross-customer IDs.        | Every release candidate.                   |
+| Workflow               | Quote → order, order → back-office invoice, invoice → payment proof → back-office validation.  | Protected branches and nightly.            |
+| Presentation           | Mobile layout, accessible names, keyboard actions, dialogs, file upload, and downloads.        | Nightly and release candidates.            |
 
 The real API must be used for authentication, mutations, ownership, and financial workflows. Route interception is reserved for deterministic loading, empty, and server-error states.
 
@@ -44,13 +44,13 @@ The real API must be used for authentication, mutations, ownership, and financia
 
 Credentials must be supplied by CI secrets or an untracked local environment file. Do not place real passwords in specs.
 
-| Fixture | Purpose |
-| --- | --- |
-| Customer with portal access | Main happy-path user with a known price type, products, quotes, orders, and invoices. |
-| Customer without portal access | Login denial and access-control cases. |
-| Second customer with similar data | Cross-customer ownership and ID substitution tests. |
-| Customer with unpaid invoice | Partial/full payment and pending-proof workflows. |
-| Customer with no activity | Empty dashboard, lists, and payment history states. |
+| Fixture                           | Purpose                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| Customer with portal access       | Main happy-path user with a known price type, products, quotes, orders, and invoices. |
+| Customer without portal access    | Login denial and access-control cases.                                                |
+| Second customer with similar data | Cross-customer ownership and ID substitution tests.                                   |
+| Customer with unpaid invoice      | Partial/full payment and pending-proof workflows.                                     |
+| Customer with no activity         | Empty dashboard, lists, and payment history states.                                   |
 
 Every mutation uses a run-specific prefix and a disposable fixture. Setup may use API helpers, but the behavior under test must be performed through the browser. Teardown removes or expires created quotes, orders, payment proofs, and profile changes in reverse dependency order.
 
@@ -196,14 +196,14 @@ e2e/
 
 ## Delivery phases
 
-| Phase | Deliverable | Exit criteria |
-| --- | --- | --- |
-| 0 | Seed, identities, API fixture factory, reset/cleanup strategy. | All required customer states can be created deterministically. |
-| 1 | Auth and shell hardening. | Login, refresh, logout, password, and protected-route tests pass. |
-| 2 | Catalog and commercial modules. | Products, quotes, and orders pass acceptance and ownership suites. |
-| 3 | Invoices and payments. | Invoice visibility, payment proof, invalid payment, and backend validation flows pass. |
-| 4 | Dashboard and profile. | Summary, empty/error, profile, and password workflows pass. |
-| 5 | Cross-application and presentation hardening. | Portal/back-office journeys, mobile, accessibility, and downloads pass. |
+| Phase | Deliverable                                                    | Exit criteria                                                                          |
+| ----- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 0     | Seed, identities, API fixture factory, reset/cleanup strategy. | All required customer states can be created deterministically.                         |
+| 1     | Auth and shell hardening.                                      | Login, refresh, logout, password, and protected-route tests pass.                      |
+| 2     | Catalog and commercial modules.                                | Products, quotes, and orders pass acceptance and ownership suites.                     |
+| 3     | Invoices and payments.                                         | Invoice visibility, payment proof, invalid payment, and backend validation flows pass. |
+| 4     | Dashboard and profile.                                         | Summary, empty/error, profile, and password workflows pass.                            |
+| 5     | Cross-application and presentation hardening.                  | Portal/back-office journeys, mobile, accessibility, and downloads pass.                |
 
 ## Definition of done
 

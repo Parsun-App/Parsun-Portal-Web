@@ -36,7 +36,8 @@ Module-specific references are maintained in [docs/modules/README.md](docs/modul
 | State and async flows | Angular Signals and RxJS               |
 | Charts                | Chart.js and ng2-charts                |
 | Package manager       | Bun 1.3.3                              |
-| Testing               | Vitest with jsdom                      |
+| Testing               | Vite+ (Vitest 5) with jsdom            |
+| Lint and formatting   | Vite+ (Oxlint and Oxfmt)               |
 | Runtime               | Docker Compose or Angular CLI          |
 
 ## Local runtime
@@ -75,6 +76,7 @@ bun run android   # or: bun run ios
 ## Verification
 
 ```bash
+bun run check
 bun run test:run
 bun run build
 bun run format:check

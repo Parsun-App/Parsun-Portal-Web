@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { FileDownloadService } from '@core/platform/file-download.service';
 import { NativeDocumentService } from '@core/platform/native-document.service';
 import { PlatformService } from '@core/platform/platform.service';

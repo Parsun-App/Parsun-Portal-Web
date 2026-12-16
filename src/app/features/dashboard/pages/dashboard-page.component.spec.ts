@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
-import { Subject, of } from 'rxjs';
+import { Subject } from 'rxjs';
 import { DashboardPageComponent } from '@features/dashboard/pages/dashboard-page.component';
 import { DashboardService } from '@features/dashboard/services/application/dashboard.service';
 import { AuthService } from '@features/auth/services/application/auth.service';
@@ -102,11 +102,11 @@ describe('DashboardPageComponent', () => {
   });
 
   it('should display the pending amount as $400.00 in the template', () => {
-    const cards = fixture.nativeElement.querySelectorAll('a');
-    const pendingCard = Array.from(cards).find((card: Element) =>
-      card.textContent.includes('Monto Pendiente'),
+    const cards: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('a');
+    const pendingCard = Array.from(cards).find((card) =>
+      card.textContent?.includes('Monto Pendiente'),
     );
-    expect(pendingCard.textContent).toContain('$400.00');
+    expect(pendingCard?.textContent).toContain('$400.00');
   });
 
   it('should render recent activity references and numbers in the mobile layout', () => {
@@ -142,10 +142,10 @@ describe('DashboardPageComponent', () => {
     component.dashboard.set({ ...PORTAL_DASHBOARD, pendingAmount: 1200 });
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('a');
-    const pendingCard = Array.from(cards).find((card: Element) =>
-      card.textContent.includes('Monto Pendiente'),
+    const cards: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('a');
+    const pendingCard = Array.from(cards).find((card) =>
+      card.textContent?.includes('Monto Pendiente'),
     );
-    expect(pendingCard.textContent).toContain('$1,200.00');
+    expect(pendingCard?.textContent).toContain('$1,200.00');
   });
 });

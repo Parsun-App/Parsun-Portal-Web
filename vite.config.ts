@@ -1,6 +1,61 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vite-plus';
+import angular from '@analogjs/vite-plugin-angular';
 
 export default defineConfig({
+  plugins: [angular({})],
+  lint: {
+    ignorePatterns: [
+      'dist/**',
+      'node_modules/**',
+      '.angular/**',
+      'coverage/**',
+      'android/**',
+      'ios/**',
+      'openspec/**',
+    ],
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
+    options: { typeAware: true, typeCheck: true },
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['src/test-setup.ts'],
+    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    pool: 'forks',
+    maxWorkers: 2,
+    browser: {
+      enabled: false,
+    },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html', 'lcov'],
+      exclude: [
+        'node_modules/',
+        'src/test-setup.ts',
+        '**/*.spec.ts',
+        '**/*.test.ts',
+        '**/index.ts',
+      ],
+    },
+  },
+  fmt: {
+    singleQuote: true,
+    trailingComma: 'all',
+    printWidth: 100,
+    sortPackageJson: false,
+    ignorePatterns: [
+      'dist',
+      'node_modules',
+      '.angular',
+      '.opencode',
+      '.playwright-mcp',
+      'coverage',
+      'bun.lock',
+      'android',
+      'ios',
+    ],
+  },
   optimizeDeps: {
     include: [
       'chart.js/auto',
@@ -45,6 +100,15 @@ export default defineConfig({
     noExternal: ['chart.js', 'primeng'],
   },
   resolve: {
+    alias: {
+      '@app': '/src/app',
+      '@shared': '/src/app/shared',
+      '@theme': '/src/app/theme',
+      '@core': '/src/app/core',
+      '@env': '/src/environments',
+      '@environments': '/src/environments',
+      '@features': '/src/app/features',
+    },
     dedupe: ['@angular/core', '@angular/common', 'primeng'],
   },
 });

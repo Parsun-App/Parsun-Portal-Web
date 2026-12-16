@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { AuthService } from '@features/auth/services/application/auth.service';
 import { ChangePasswordPageComponent } from '@features/auth/pages/change-password/change-password-page.component';
 import { ProfileService } from '@features/profile/services/application/profile.service';

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -24,6 +24,7 @@ const INVOICES: PortalInvoiceList[] = [
     subtotal: 500,
     total: 500,
     paidAmount: 0,
+    pendingApprovalAmount: 0,
     lineCount: 1,
     createdAt: '2026-08-01',
   },
@@ -42,7 +43,7 @@ describe('InvoicesPageComponent', () => {
   let serviceMock: {
     loading: ReturnType<typeof signal<boolean>>;
     invoices: ReturnType<typeof signal<PortalInvoiceList[]>>;
-    detail: ReturnType<typeof signal<unknown | null>>;
+    detail: ReturnType<typeof signal<unknown>>;
     detailDialogVisible: ReturnType<typeof signal<boolean>>;
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;

@@ -7,7 +7,7 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
 import { passwordComplexityValidator } from '@features/auth/validators/password-complexity.validator';
 import { passwordsMatchValidator } from '@features/auth/validators/password-match.validator';
 import { getPasswordError } from '@features/auth/validators/password-validation.helper';
@@ -16,6 +16,8 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+
+const requiredValidator: ValidatorFn = (control) => Validators.required(control);
 
 @Component({
   selector: 'app-change-password-dialog',
@@ -37,9 +39,9 @@ export class ChangePasswordDialogComponent {
 
   readonly passwordForm = this.formBuilder.group(
     {
-      currentPassword: ['', Validators.required],
-      newPassword: ['', [Validators.required, passwordComplexityValidator(() => this.rif())]],
-      confirmPassword: ['', Validators.required],
+      currentPassword: ['', requiredValidator],
+      newPassword: ['', [requiredValidator, passwordComplexityValidator(() => this.rif())]],
+      confirmPassword: ['', requiredValidator],
     },
     { validators: passwordsMatchValidator },
   );

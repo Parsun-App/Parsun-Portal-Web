@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { PdfViewerDialogComponent } from '@core/pdf-viewer/components/pdf-viewer-dialog/pdf-viewer-dialog.component';
 import { PdfViewerService } from '@core/pdf-viewer/services';
 import { PlatformService } from '@core/platform/platform.service';

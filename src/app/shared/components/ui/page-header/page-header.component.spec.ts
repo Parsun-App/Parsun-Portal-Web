@@ -1,6 +1,6 @@
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vite-plus/test';
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 
 describe('PageHeaderComponent', () => {

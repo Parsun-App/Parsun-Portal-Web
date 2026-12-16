@@ -75,7 +75,7 @@ export class AuthService {
       });
     }
     this.clearSession();
-    this.router.navigate(['/auth/login']);
+    void this.router.navigate(['/auth/login']);
   }
 
   changePassword(request: ChangePasswordRequest): Observable<CustomerSummary> {

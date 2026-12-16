@@ -1,38 +1,30 @@
-ARG NODE_VERSION=22.12-alpine
-
-FROM node:${NODE_VERSION} AS builder
+FROM oven/bun:1.3.3-alpine AS builder
 
 WORKDIR /app
 
-RUN apk add --no-cache git wget unzip bash curl
+COPY package.json bunfig.toml bun.lock ./
 
-RUN wget -qO- https://bun.sh/install | bash -s "bun-v1.3.3"
-ENV PATH="/root/.bun/bin:${PATH}"
-
-COPY package.json bunfig.toml ./
-
-RUN bun install
+RUN bun install --frozen-lockfile
 
 COPY . .
 
 RUN bun run build
 
-FROM node:${NODE_VERSION} AS runner
+FROM joseluisq/static-web-server:2.44.4-alpine AS runner
 
-WORKDIR /app
+WORKDIR /home/sws
 
-RUN apk add --no-cache wget unzip bash curl
+COPY --from=builder --chown=sws:sws /app/dist/parsun-portal-web/browser /home/sws/public
 
-RUN wget -qO- https://bun.sh/install | bash -s "bun-v1.3.3"
-ENV PATH="/root/.bun/bin:${PATH}"
-
-RUN bun add -g serve
-
-COPY --from=builder /app/dist/parsun-portal-web/browser ./dist
+ENV SERVER_HOST=0.0.0.0 \
+    SERVER_PORT=8080 \
+    SERVER_ROOT=/home/sws/public \
+    SERVER_FALLBACK_PAGE=/home/sws/public/index.html \
+    SERVER_HEALTH=true \
+    SERVER_COMPRESSION=true
 
 EXPOSE 8080
 
-ENV NODE_ENV=production
-ENV PORT=8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -q --spider http://127.0.0.1:${PORT:-${SERVER_PORT}}/health || exit 1
 
-CMD ["sh", "-c", "serve -s dist -l ${PORT:-8080} -n"]
+CMD ["sh", "-c", "export SERVER_PORT=\"${PORT:-${SERVER_PORT}}\"; exec static-web-server"]

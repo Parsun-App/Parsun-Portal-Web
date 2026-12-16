@@ -1,15 +1,10 @@
-FROM node:22-alpine
+FROM oven/bun:1.3.3-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache git wget unzip bash curl
+COPY package.json bunfig.toml bun.lock ./
 
-RUN wget -qO- https://bun.sh/install | bash -s "bun-v1.3.3"
-ENV PATH="/root/.bun/bin:${PATH}"
-
-COPY package.json bunfig.toml ./
-
-RUN bun install
+RUN bun install --frozen-lockfile
 
 COPY . .
 
@@ -18,4 +13,4 @@ ENV NODE_ENV=test
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
   CMD bun --version || exit 1
 
-CMD ["bun", "test:run"]
+CMD ["bun", "run", "test:run"]

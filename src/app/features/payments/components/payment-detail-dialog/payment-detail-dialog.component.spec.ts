@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vite-plus/test';
 import { PaymentDetailDialogComponent } from '@features/payments/components/payment-detail-dialog/payment-detail-dialog.component';
 
 describe('PaymentDetailDialogComponent', () => {

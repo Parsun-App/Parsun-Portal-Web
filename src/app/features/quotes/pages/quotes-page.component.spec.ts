@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
@@ -7,7 +7,7 @@ import { Subject, of } from 'rxjs';
 import { QuotesPageComponent } from '@features/quotes/pages/quotes-page.component';
 import { QuotesService } from '@features/quotes/services/application/quotes.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
-import { PortalQuoteList, PortalQuoteDetail } from '@features/quotes/models';
+import { PortalQuoteList } from '@features/quotes/models';
 import { PortalProduct } from '@features/products/models';
 import { QUOTES_MESSAGES } from '@features/quotes/messages/quotes.messages';
 
@@ -59,7 +59,7 @@ describe('QuotesPageComponent', () => {
   let serviceMock: {
     loading: ReturnType<typeof signal<boolean>>;
     quotes: ReturnType<typeof signal<PortalQuoteList[]>>;
-    detail: ReturnType<typeof signal<unknown | null>>;
+    detail: ReturnType<typeof signal<unknown>>;
     detailDialogVisible: ReturnType<typeof signal<boolean>>;
     createDialogVisible: ReturnType<typeof signal<boolean>>;
     creating: ReturnType<typeof signal<boolean>>;

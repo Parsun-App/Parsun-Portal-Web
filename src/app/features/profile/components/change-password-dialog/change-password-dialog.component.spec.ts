@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { AuthService } from '@features/auth/services/application/auth.service';
 import { ChangePasswordDialogComponent } from '@features/profile/components/change-password-dialog/change-password-dialog.component';
 

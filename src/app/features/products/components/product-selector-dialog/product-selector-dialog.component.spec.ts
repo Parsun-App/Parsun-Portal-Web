@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { of, Subject } from 'rxjs';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';

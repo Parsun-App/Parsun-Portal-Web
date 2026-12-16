@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { routes } from '@app/app.routes';
 import { authGuard } from '@features/auth/guards/auth.guard';
 

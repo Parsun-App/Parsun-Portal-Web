@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { Preferences } from '@capacitor/preferences';
 import { PlatformService } from '@core/platform/platform.service';
 import {
@@ -17,6 +17,12 @@ vi.mock('@capacitor/preferences', () => ({
   },
 }));
 
+const preferencesMock = Preferences as unknown as {
+  get: ReturnType<typeof vi.fn>;
+  set: ReturnType<typeof vi.fn>;
+  remove: ReturnType<typeof vi.fn>;
+};
+
 function configure(isNative: boolean): TokenStorageService {
   TestBed.configureTestingModule({
     providers: [{ provide: PlatformService, useValue: { isNativePlatform: () => isNative } }],
@@ -28,9 +34,9 @@ describe('TokenStorageService', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.resetTestingModule();
-    vi.mocked(Preferences.get).mockReset().mockResolvedValue({ value: null });
-    vi.mocked(Preferences.set).mockReset();
-    vi.mocked(Preferences.remove).mockReset();
+    preferencesMock.get.mockReset().mockResolvedValue({ value: null });
+    preferencesMock.set.mockReset();
+    preferencesMock.remove.mockReset();
   });
 
   it('reads and writes localStorage on web', async () => {
@@ -43,11 +49,11 @@ describe('TokenStorageService', () => {
 
     service.removeItem(ACCESS_TOKEN_KEY);
     expect(service.getItem(ACCESS_TOKEN_KEY)).toBeNull();
-    expect(Preferences.get).not.toHaveBeenCalled();
+    expect(preferencesMock.get).not.toHaveBeenCalled();
   });
 
   it('hydrates the native cache from Preferences before bootstrap', async () => {
-    vi.mocked(Preferences.get).mockImplementation(async ({ key }) => {
+    preferencesMock.get.mockImplementation(async ({ key }: { key: string }) => {
       const values: Record<string, string> = {
         [ACCESS_TOKEN_KEY]: 'native-access',
         [REFRESH_TOKEN_KEY]: 'native-refresh',
@@ -62,7 +68,7 @@ describe('TokenStorageService', () => {
     expect(service.getItem(ACCESS_TOKEN_KEY)).toBe('native-access');
     expect(service.getItem(REFRESH_TOKEN_KEY)).toBe('native-refresh');
     expect(service.getItem(CUSTOMER_KEY)).toBe('{"id":"c1"}');
-    expect(Preferences.get).toHaveBeenCalledTimes(3);
+    expect(preferencesMock.get).toHaveBeenCalledTimes(3);
   });
 
   it('persists native writes through Preferences and keeps the cache in sync', async () => {
@@ -71,13 +77,13 @@ describe('TokenStorageService', () => {
 
     service.setItem(ACCESS_TOKEN_KEY, 'new-token');
     expect(service.getItem(ACCESS_TOKEN_KEY)).toBe('new-token');
-    expect(Preferences.set).toHaveBeenCalledWith({
+    expect(preferencesMock.set).toHaveBeenCalledWith({
       key: ACCESS_TOKEN_KEY,
       value: 'new-token',
     });
 
     service.removeItem(ACCESS_TOKEN_KEY);
     expect(service.getItem(ACCESS_TOKEN_KEY)).toBeNull();
-    expect(Preferences.remove).toHaveBeenCalledWith({ key: ACCESS_TOKEN_KEY });
+    expect(preferencesMock.remove).toHaveBeenCalledWith({ key: ACCESS_TOKEN_KEY });
   });
 });

@@ -59,7 +59,7 @@ export class NotificationWebSocketService implements OnDestroy {
   }
 
   disconnect(): void {
-    this.stompClient?.deactivate();
+    this.stompClient?.deactivate().catch(() => {});
     this.stompClient = null;
     this.connected.set(false);
   }

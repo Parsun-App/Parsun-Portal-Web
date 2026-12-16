@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { buildApiFileUrl } from '@shared/utils/api-file-url';
 
 describe('buildApiFileUrl', () => {

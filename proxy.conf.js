@@ -6,8 +6,8 @@ const PROXY_CONFIG = {
     target: backendUrl,
     secure: false,
     changeOrigin: true,
-    configure: (proxy, options) => {
-      proxy.on('proxyReq', (proxyReq, req, res) => {
+    configure: (proxy, _options) => {
+      proxy.on('proxyReq', (proxyReq, req, _res) => {
         const contentType = req.headers['content-type'];
         if (contentType && contentType.includes('multipart/form-data')) {
           const cleanContentType = contentType.replace(/;?\s*charset=[^;]*/gi, '');

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { MOBILE_SHELL_OVERRIDE_KEY } from '@core/platform/platform.service';
 import { PortalLayoutComponent } from '@core/layouts/portal-layout.component';
 import { AuthService } from '@features/auth/services/application/auth.service';

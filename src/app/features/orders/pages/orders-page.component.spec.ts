@@ -1,10 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { Subject, of } from 'rxjs';
+import type { Observable } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
+import type { Confirmation } from 'primeng/api';
 import { OrdersPageComponent } from '@features/orders/pages/orders-page.component';
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { PortalOrderList } from '@features/orders/models';
@@ -58,7 +60,7 @@ describe('OrdersPageComponent', () => {
     loading: ReturnType<typeof signal<boolean>>;
     creating: ReturnType<typeof signal<boolean>>;
     orders: ReturnType<typeof signal<PortalOrderList[]>>;
-    detail: ReturnType<typeof signal<unknown | null>>;
+    detail: ReturnType<typeof signal<unknown>>;
     detailDialogVisible: ReturnType<typeof signal<boolean>>;
     createDialogVisible: ReturnType<typeof signal<boolean>>;
     searchTerm: ReturnType<typeof signal<string>>;
@@ -83,7 +85,10 @@ describe('OrdersPageComponent', () => {
     notify: ReturnType<typeof vi.fn>;
     openCreateDialog: ReturnType<typeof vi.fn>;
   };
-  let confirmationMock: { confirm: ReturnType<typeof vi.fn> };
+  let confirmationMock: {
+    confirm: ReturnType<typeof vi.fn>;
+    requireConfirmation$: Observable<Confirmation | null>;
+  };
   let router: Router;
 
   beforeEach(async () => {

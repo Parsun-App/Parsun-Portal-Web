@@ -5,7 +5,6 @@ import {
   computed,
   signal,
   OnInit,
-  OnDestroy,
 } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { TagModule } from 'primeng/tag';

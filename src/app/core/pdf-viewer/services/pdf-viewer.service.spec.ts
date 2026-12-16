@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { PdfViewerService } from '@core/pdf-viewer/services/pdf-viewer.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { FileDownloadService } from '@core/platform/file-download.service';
@@ -106,6 +106,7 @@ describe('PdfViewerService', () => {
     const { service, http, downloadBlob } = configure(false);
     const blob = new Blob(['pdf'], { type: 'application/pdf' });
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-url');
 
     service.open({ url: '/api/pdf', title: 'Documento', fileName: 'doc.pdf' });
     http.expectOne('/api/pdf').flush(blob);

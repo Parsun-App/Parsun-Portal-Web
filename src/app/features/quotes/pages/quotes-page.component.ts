@@ -5,7 +5,6 @@ import {
   signal,
   ChangeDetectionStrategy,
   OnInit,
-  OnDestroy,
 } from '@angular/core';
 import { CurrencyPipe, DatePipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -245,12 +244,20 @@ export class QuotesPageComponent implements OnInit {
 
   private ensureProductsThenOpen(after?: () => void): void {
     if (this.products().length > 0) {
-      after ? after() : this.quotesService.openCreateDialog();
+      if (after) {
+        after();
+      } else {
+        this.quotesService.openCreateDialog();
+      }
       return;
     }
     this.productsApi.list(undefined, undefined, 0, 100).subscribe((response) => {
       this.products.set(response.content);
-      after ? after() : this.quotesService.openCreateDialog();
+      if (after) {
+        after();
+      } else {
+        this.quotesService.openCreateDialog();
+      }
     });
   }
 

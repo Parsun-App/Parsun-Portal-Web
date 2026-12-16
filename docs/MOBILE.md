@@ -4,14 +4,14 @@ The portal runs from a single Angular codebase as both a web application and a n
 
 ## Architecture
 
-| Concern             | Web                                | Native                                                     |
-| ------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| Concern             | Web                                | Native                                                                           |
+| ------------------- | ---------------------------------- | -------------------------------------------------------------------------------- |
 | Shell               | Desktop header + sidebar           | Ionic header with avatar profile popover, content, footer with bottom navigation |
-| Token storage       | `localStorage`                     | Capacitor Preferences (hydrated before bootstrap)          |
-| PDF download / open | Blob URL, anchor download, new tab | Filesystem cache + native share sheet                      |
-| Asset URLs          | `${apiUrl}/files/...`              | `${apiUrl}/files/...` (absolute production API URL)        |
-| WebSocket           | Derived from `apiUrl` origin       | Derived from absolute production `apiUrl` origin           |
-| Icons               | Bundled PrimeIcons                 | Bundled PrimeIcons                                         |
+| Token storage       | `localStorage`                     | Capacitor Preferences (hydrated before bootstrap)                                |
+| PDF download / open | Blob URL, anchor download, new tab | Filesystem cache + native share sheet                                            |
+| Asset URLs          | `${apiUrl}/files/...`              | `${apiUrl}/files/...` (absolute production API URL)                              |
+| WebSocket           | Derived from `apiUrl` origin       | Derived from absolute production `apiUrl` origin                                 |
+| Icons               | Bundled PrimeIcons                 | Bundled PrimeIcons                                                               |
 
 Key files:
 

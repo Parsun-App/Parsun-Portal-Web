@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it, beforeEach, vi, afterEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi, afterEach } from 'vite-plus/test';
 import { InvoicePaymentDialogComponent } from '@features/invoices/components/invoice-payment-dialog/invoice-payment-dialog.component';
 import { PortalPaymentList } from '@features/payments/models';
 
@@ -82,18 +82,22 @@ describe('InvoicePaymentDialogComponent', () => {
       fixture.componentRef.setInput('pendingPayment', PENDING_PAYMENT);
       fixture.detectChanges();
 
-      const block = document.body.querySelector('[data-testid="pending-payment-block"]');
+      const block = document.body.querySelector<HTMLElement>(
+        '[data-testid="pending-payment-block"]',
+      );
       expect(block).not.toBeNull();
-      expect(block.textContent).toContain('REF-1');
+      expect(block?.textContent).toContain('REF-1');
     });
 
     it('disables "Ver justificante" when there is no voucher on file', () => {
       fixture.componentRef.setInput('pendingPayment', { ...PENDING_PAYMENT, voucherUrl: null });
       fixture.detectChanges();
 
-      const button = document.body.querySelector('[data-testid="view-voucher-button"] button');
+      const button = document.body.querySelector<HTMLButtonElement>(
+        '[data-testid="view-voucher-button"] button',
+      );
       expect(button).not.toBeNull();
-      expect(button.disabled).toBe(true);
+      expect(button?.disabled).toBe(true);
     });
 
     it('enables "Ver justificante" and opens the voucher url when a voucher exists', () => {
@@ -104,9 +108,11 @@ describe('InvoicePaymentDialogComponent', () => {
       });
       fixture.detectChanges();
 
-      const button = document.body.querySelector('[data-testid="view-voucher-button"] button');
-      expect(button.disabled).toBe(false);
-      button.click();
+      const button = document.body.querySelector<HTMLButtonElement>(
+        '[data-testid="view-voucher-button"] button',
+      );
+      expect(button?.disabled).toBe(false);
+      button?.click();
 
       expect(openSpy).toHaveBeenCalledWith('https://example.com/voucher.pdf', '_blank');
     });
@@ -116,10 +122,10 @@ describe('InvoicePaymentDialogComponent', () => {
       fixture.componentRef.setInput('valid', true);
       fixture.detectChanges();
 
-      const submitButton = document.body.querySelector(
+      const submitButton = document.body.querySelector<HTMLButtonElement>(
         '[data-testid="submit-payment-button"] button',
       );
-      expect(submitButton.disabled).toBe(false);
+      expect(submitButton?.disabled).toBe(false);
     });
   });
 
