@@ -66,7 +66,7 @@
                 [value]="getStatusLabel(payment.status)"
                 [severity]="statusSeverity(payment.status)"
                 [rounded]="true"
-                styleClass="text-xs"
+                class="text-xs"
               />
             </div>
             <div class="flex flex-col gap-1.5 text-sm mb-4">
@@ -98,14 +98,14 @@
             <div
               class="flex justify-center pt-3 border-t border-surface-100 dark:border-surface-700"
             >
-              <app-list-action-buttons [actions]="actionsFor(payment)" />
+              <app-list-action-buttons [actions]="actionsFor(payment)" [inline]="true" />
             </div>
           </div>
         }
       </div>
       @if (totalElements() > pageSize() || currentPage() > 0) {
         <div
-          class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-hidden bg-surface-0 dark:bg-surface-900 shadow-2xl"
+          class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-visible bg-surface-0 dark:bg-surface-900 shadow-2xl"
         >
           <p-paginator
             [rows]="pageSize()"
@@ -113,6 +113,7 @@
             [first]="currentPage() * pageSize()"
             (onPageChange)="onMobilePageChange($event)"
             [rowsPerPageOptions]="[10, 20, 50]"
+            [appendTo]="'body'"
           />
         </div>
       }
@@ -132,11 +133,11 @@
           (onPage)="onPageChange($event)"
           [rowsPerPageOptions]="[10, 20, 50]"
           [paginatorDropdownAppendTo]="'body'"
-          styleClass="w-full"
+          class="w-full"
           [rowHover]="true"
           dataKey="id"
         >
-          <ng-template pTemplate="header">
+          <ng-template #header>
             <tr class="border-b border-surface-200 dark:border-surface-700">
               <th
                 class="text-left px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider"
@@ -175,7 +176,7 @@
               </th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-payment>
+          <ng-template #body let-payment>
             <tr
               class="border-b border-surface-100 dark:border-surface-800 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors"
             >

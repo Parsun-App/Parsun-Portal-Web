@@ -1,5 +1,6 @@
 import {
   Component,
+  effect,
   inject,
   signal,
   computed,
@@ -26,6 +27,7 @@ import { ProductDetailDialogComponent } from '@features/products/components/prod
 import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
 import { environment } from '@env/environment';
 import { PORTAL_MODULE_COLORS } from '@shared/utils/module-colors';
+import { buildApiFileUrl } from '@shared/utils/api-file-url';
 
 type ViewMode = 'table' | 'grid';
 
@@ -72,6 +74,7 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
   readonly selectedProduct = signal<PortalProduct | null>(null);
   readonly dialogVisible = signal(false);
   readonly viewMode = signal<ViewMode>('grid');
+  private readonly failedPhotos = signal<ReadonlySet<string>>(new Set());
 
   readonly isMobile = signal(false);
   private readonly mediaQuery = window.matchMedia('(max-width: 767px)');
@@ -80,6 +83,13 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
     () => Boolean(this.searchTerm()) || Boolean(this.selectedCategory()),
   );
   readonly isGridView = computed(() => this.viewMode() === 'grid');
+
+  constructor() {
+    effect(() => {
+      this.products();
+      this.failedPhotos.set(new Set());
+    });
+  }
 
   readonly emptyConfig = computed(() => {
     if (this.hasActiveFilters()) {
@@ -115,8 +125,23 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
   };
 
   buildPhotoUrl(photo: string | null): string | null {
-    if (!photo) return null;
-    return `/api/files/${photo}`;
+    return buildApiFileUrl(photo);
+  }
+
+  photoUrlFor(product: PortalProduct): string | null {
+    if (!product.photo || this.failedPhotos().has(product.photo)) return null;
+    return this.buildPhotoUrl(product.photo);
+  }
+
+  onPhotoError(product: PortalProduct): void {
+    const photo = product.photo;
+    if (!photo) return;
+    this.failedPhotos.update((failed) => new Set(failed).add(photo));
+  }
+
+  stockLabel(stock: number): string {
+    if (stock <= 0) return 'Agotado';
+    return stock === 1 ? '1 unidad' : `${stock} unidades`;
   }
 
   toggleView(): void {

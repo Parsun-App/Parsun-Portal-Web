@@ -10,7 +10,7 @@ const portalRoutes = [
   '/profile',
 ] as const;
 
-const emptyList = [];
+const emptyList: unknown[] = [];
 
 async function authenticate(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -94,7 +94,11 @@ async function fulfillApi(route: Route): Promise<void> {
     return;
   }
 
-  await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(emptyList) });
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(emptyList),
+  });
 }
 
 for (const route of portalRoutes) {

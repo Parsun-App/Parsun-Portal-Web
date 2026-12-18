@@ -1,9 +1,7 @@
-import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, computed, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
 import { ButtonModule } from 'primeng/button';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ProfileService } from '@features/profile/services/application/profile.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '@shared/components/ui';
@@ -15,10 +13,8 @@ import { ChangePasswordDialogComponent } from '@features/profile/components/chan
   standalone: true,
   imports: [
     CurrencyPipe,
-    CardModule,
     TagModule,
     ButtonModule,
-    ProgressSpinnerModule,
     ChangePasswordDialogComponent,
     EmptyStateComponent,
     PageHeaderComponent,
@@ -32,8 +28,17 @@ export class ProfilePageComponent {
 
   readonly loading = this.profileService.loading;
   readonly profile = this.profileService.profile;
-
   readonly showChangePasswordDialog = signal(false);
+  readonly initials = computed(() => {
+    const name = this.profile()?.legalName?.trim();
+    if (!name) return 'P';
+    return name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
+  });
+
   constructor() {
     this.profileService.load();
   }

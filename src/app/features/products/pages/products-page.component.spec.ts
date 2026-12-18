@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
-import type { TablePageEvent, PaginatorState } from 'primeng/table';
+import type { TablePageEvent } from 'primeng/table';
 import { ProductsPageComponent } from '@features/products/pages/products-page.component';
 import { ProductsService } from '@features/products/services/application/products.service';
 import { PortalProduct } from '@features/products/models';
@@ -78,7 +78,7 @@ describe('ProductsPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProductsPageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         { provide: ProductsService, useValue: serviceMock },
       ],
@@ -156,6 +156,34 @@ describe('ProductsPageComponent', () => {
     expect(text).toContain('Mesa Roble');
     expect(text).toContain('PROD-001');
     expect(text).toContain('8');
+  });
+
+  it('should label available stock with singular and plural units', () => {
+    expect(component.stockLabel(1)).toBe('1 unidad');
+    expect(component.stockLabel(8)).toBe('8 unidades');
+    expect(component.stockLabel(0)).toBe('Agotado');
+  });
+
+  it('should not open the detail dialog when clicking a product photo', () => {
+    serviceMock.products.set([{ ...PRODUCTS[0], photo: 'demo.jpg' }]);
+    fixture.detectChanges();
+
+    const image = fixture.nativeElement.querySelector('p-image') as HTMLElement;
+    image.click();
+    fixture.detectChanges();
+
+    expect(component.dialogVisible()).toBe(false);
+  });
+
+  it('should open the detail dialog when clicking a product card', () => {
+    serviceMock.products.set([{ ...PRODUCTS[0], photo: 'demo.jpg' }]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('p-image').closest('div[class*="rounded-xl"]');
+    card.click();
+    fixture.detectChanges();
+
+    expect(component.dialogVisible()).toBe(true);
   });
 
   it('should toggle between table and grid views', () => {

@@ -67,7 +67,11 @@
           ></i>
           <span class="font-medium">Modo oscuro</span>
         </div>
-        <p-toggleswitch [ngModel]="isDarkMode()" (ngModelChange)="setDarkMode($event)" />
+        <p-toggleswitch
+          [ngModel]="isDarkMode()"
+          (ngModelChange)="setDarkMode($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
       </div>
       <button
         type="button"

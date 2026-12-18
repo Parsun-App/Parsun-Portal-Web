@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
@@ -20,6 +20,7 @@ const INVOICES: PortalInvoiceList[] = [
     subtotal: 500,
     total: 500,
     paidAmount: 0,
+    pendingApprovalAmount: 0,
     lineCount: 1,
     createdAt: '2026-08-01',
   },

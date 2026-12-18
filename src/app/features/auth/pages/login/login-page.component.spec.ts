@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { AuthService } from '@features/auth/services/application/auth.service';
 import { LoginPageComponent } from '@features/auth/pages/login/login-page.component';
 

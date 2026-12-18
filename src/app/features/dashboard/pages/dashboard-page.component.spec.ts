@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
-import { Subject, of } from 'rxjs';
+import { Subject } from 'rxjs';
 import { DashboardPageComponent } from '@features/dashboard/pages/dashboard-page.component';
 import { DashboardService } from '@features/dashboard/services/application/dashboard.service';
 import { AuthService } from '@features/auth/services/application/auth.service';
@@ -72,7 +72,7 @@ describe('DashboardPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DashboardPageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         { provide: DashboardService, useValue: dashboardMock },
         { provide: AuthService, useValue: authMock },
@@ -102,21 +102,50 @@ describe('DashboardPageComponent', () => {
   });
 
   it('should display the pending amount as $400.00 in the template', () => {
-    const cards = fixture.nativeElement.querySelectorAll('a');
-    const pendingCard = Array.from(cards).find((card: Element) =>
-      card.textContent.includes('Monto Pendiente'),
+    const cards: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('a');
+    const pendingCard = Array.from(cards).find((card) =>
+      card.textContent?.includes('Monto Pendiente'),
     );
-    expect(pendingCard.textContent).toContain('$400.00');
+    expect(pendingCard?.textContent).toContain('$400.00');
+  });
+
+  it('should render recent activity references and numbers in the mobile layout', () => {
+    component.dashboard.set({
+      ...PORTAL_DASHBOARD,
+      recentActivity: [
+        {
+          type: 'INVOICE',
+          number: 'F-000123',
+          reference: 'REF-AB-77',
+          date: '2026-12-10',
+          status: 'PENDING_PAYMENT',
+          amount: 380.5,
+        },
+        {
+          type: 'PAYMENT',
+          number: 'C-000099',
+          date: '2026-12-08',
+          status: 'APPROVED',
+          amount: 96.39,
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('REF-AB-77');
+    expect(text).toContain('F-000123');
+    expect(text).toContain('C-000099');
   });
 
   it('should display the full pending amount in the template', () => {
     component.dashboard.set({ ...PORTAL_DASHBOARD, pendingAmount: 1200 });
     fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('a');
-    const pendingCard = Array.from(cards).find((card: Element) =>
-      card.textContent.includes('Monto Pendiente'),
+    const cards: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('a');
+    const pendingCard = Array.from(cards).find((card) =>
+      card.textContent?.includes('Monto Pendiente'),
     );
-    expect(pendingCard.textContent).toContain('$1,200.00');
+    expect(pendingCard?.textContent).toContain('$1,200.00');
   });
 });

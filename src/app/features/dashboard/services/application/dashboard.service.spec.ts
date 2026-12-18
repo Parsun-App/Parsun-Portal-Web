@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError, Subject } from 'rxjs';
+import { throwError, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { DashboardService } from '@features/dashboard/services/application/dashboard.service';
 import { DashboardApiService } from '@features/dashboard/services/api/dashboard-api.service';
@@ -12,6 +12,7 @@ const DASHBOARD: PortalDashboard = {
   confirmedOrders: 1,
   pendingInvoices: 1,
   pendingAmount: 400,
+  pendingOrders: 0,
   recentActivity: [
     { type: 'QUOTE', number: 'COT-0001', date: '2026-08-01', status: 'DRAFT', amount: 500 },
   ],

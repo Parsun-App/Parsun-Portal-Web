@@ -1,5 +1,13 @@
-import { Component, inject, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  signal,
+  ViewChild,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -14,13 +22,15 @@ import { Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [CommonModule, ButtonModule, PopoverModule, TooltipModule],
+  imports: [ButtonModule, PopoverModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './notification-bell.component.html',
 })
 export class NotificationBellComponent implements OnInit, OnDestroy {
   private readonly api = inject(NotificationApiService);
   private readonly wsService = inject(NotificationWebSocketService);
   private readonly destinationResolver = inject(NotificationDestinationResolver);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
   @ViewChild('panel') panel!: Popover;
@@ -50,6 +60,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   togglePanel(event: Event): void {
     this.panel.toggle(event);
+    this.cdr.detectChanges();
     if (this.notifications().length === 0) {
       this.loadNotifications();
     }

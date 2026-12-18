@@ -1,18 +1,30 @@
-import { Component, inject, signal, HostListener, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  HostListener,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TooltipModule } from 'primeng/tooltip';
 import { PdfViewerService } from '@core/pdf-viewer/services';
+import { PlatformService } from '@core/platform/platform.service';
 
 @Component({
   selector: 'app-pdf-viewer-dialog',
   standalone: true,
   imports: [DialogModule, ButtonModule, ProgressSpinnerModule, TooltipModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './pdf-viewer-dialog.component.html',
 })
 export class PdfViewerDialogComponent implements OnInit, OnDestroy {
   protected pdfService = inject(PdfViewerService);
+  private readonly platform = inject(PlatformService);
+  protected readonly isTauri = this.platform.isTauri();
 
   isMobile = signal<boolean>(false);
   isSmallScreen = signal<boolean>(false);
@@ -35,7 +47,7 @@ export class PdfViewerDialogComponent implements OnInit, OnDestroy {
 
   private checkScreenSize(): void {
     const width = window.innerWidth;
-    this.isMobile.set(width < this.MOBILE_BREAKPOINT);
+    this.isMobile.set(this.platform.isNativePlatform() || width < this.MOBILE_BREAKPOINT);
     this.isSmallScreen.set(width < this.SMALL_SCREEN_BREAKPOINT);
   }
 

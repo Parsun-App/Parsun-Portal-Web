@@ -27,7 +27,7 @@ export class LoginPageComponent {
 
     await this.authService.login(this.rif(), this.password());
     if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/dashboard']);
+      await this.router.navigate(['/dashboard']);
     }
   }
 }

@@ -12,6 +12,7 @@ Fix a confirmed frontend bug where the voucher/receipt file a customer selects w
 ## Scope
 
 In scope:
+
 - `PaymentsApiService`: convert `payInvoice`, `payAllDebt`, `payPartialDebt` to send `FormData` (JSON `request` part + optional `justificante` file part), mirroring the already-correct `registerPayment` method.
 - `submitPay()` / `submitPayAll()` in `invoices-page.component.ts`: actually pass `payFile()`/`payAllFile()` through to the (now multipart) API calls.
 - New API method + model for `GET /api/portal/payments/pending-check?invoiceId={optional}`.

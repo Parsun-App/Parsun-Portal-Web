@@ -7,7 +7,13 @@ import {
   OnDestroy,
   computed,
 } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  type ValidatorFn,
+} from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { PasswordModule } from 'primeng/password';
@@ -18,6 +24,8 @@ import { ProfileService } from '@features/profile/services/application/profile.s
 import { passwordsMatchValidator } from '@features/auth/validators/password-match.validator';
 import { passwordComplexityValidator } from '@features/auth/validators/password-complexity.validator';
 import { getPasswordError } from '@features/auth/validators/password-validation.helper';
+
+const requiredValidator: ValidatorFn = (control) => Validators.required(control);
 
 @Component({
   selector: 'app-change-password-page',
@@ -39,15 +47,15 @@ export class ChangePasswordPageComponent implements OnInit, OnDestroy {
 
   readonly form: FormGroup = this.fb.group(
     {
-      currentPassword: ['', Validators.required],
+      currentPassword: ['', requiredValidator],
       newPassword: [
         '',
         [
-          Validators.required,
+          requiredValidator,
           passwordComplexityValidator(() => this.profileService.profile()?.rif ?? null),
         ],
       ],
-      confirmPassword: ['', Validators.required],
+      confirmPassword: ['', requiredValidator],
     },
     { validators: passwordsMatchValidator },
   );

@@ -4,7 +4,7 @@ const PASSWORD_MIN_LENGTH = 8;
 const UPPERCASE_PATTERN = /[A-Z]/;
 const LOWERCASE_PATTERN = /[a-z]/;
 const DIGIT_PATTERN = /[0-9]/;
-const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
+const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/;
 
 export function passwordComplexityValidator(rifProvider: () => string | null): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {

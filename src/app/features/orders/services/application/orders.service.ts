@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { Subject, catchError, of, tap } from 'rxjs';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { Subject, catchError, of, tap, finalize } from 'rxjs';
 import {
   OrdersApiService,
   CreateOrderRequest,
@@ -27,6 +28,7 @@ const EMPTY_PAGE: PagedResponse<PortalOrderList> = {
 export class OrdersService {
   private readonly api = inject(OrdersApiService);
   private readonly messageService = inject(MessageService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
   private loadTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly loading = signal(false);
@@ -140,6 +142,7 @@ export class OrdersService {
   }
 
   openDetail(id: string): void {
+    this.loadingOverlay.show();
     this.api
       .getById(id)
       .pipe(
@@ -151,6 +154,7 @@ export class OrdersService {
           this.messageService.add(ORDERS_MESSAGES.detailError);
           return of(null as unknown as PortalOrderDetail);
         }),
+        finalize(() => this.loadingOverlay.hide()),
       )
       .subscribe();
   }

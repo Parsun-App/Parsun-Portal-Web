@@ -1,7 +1,7 @@
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { Popover } from 'primeng/popover';
 import { ListFiltersComponent } from '@shared/components/list/list-filters/list-filters.component';
 import { SearchFieldComponent } from '@shared/components/ui';
@@ -39,6 +39,6 @@ describe('ListFiltersComponent', () => {
 
     const popover = fixture.debugElement.query(By.directive(Popover)).componentInstance as Popover;
 
-    expect(popover.focusOnShow).toBe(false);
+    expect(popover.focusOnShow()).toBe(false);
   });
 });

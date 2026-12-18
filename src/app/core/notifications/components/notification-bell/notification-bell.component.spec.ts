@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
 import { NotificationBellComponent } from '@core/notifications/components/notification-bell/notification-bell.component';
 import {
@@ -29,6 +29,7 @@ describe('NotificationBellComponent', () => {
     markAllAsRead: ReturnType<typeof vi.fn>;
   };
   let resolver: { navigate: ReturnType<typeof vi.fn> };
+  let panelHideMock: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     api = {
@@ -51,7 +52,8 @@ describe('NotificationBellComponent', () => {
     }).compileComponents();
     const fixture = TestBed.createComponent(NotificationBellComponent);
     component = fixture.componentInstance;
-    component.panel = { hide: vi.fn() } as never;
+    panelHideMock = vi.fn();
+    component.panel = { hide: panelHideMock } as never;
   });
 
   it('should mark a notification as read without navigating', () => {
@@ -75,7 +77,7 @@ describe('NotificationBellComponent', () => {
     expect(api.markAsRead).toHaveBeenCalledWith('n1');
     expect(component.unreadCount()).toBe(0);
     expect(component.notifications()).toEqual([]);
-    expect(component.panel.hide).toHaveBeenCalled();
+    expect(panelHideMock).toHaveBeenCalled();
     expect(resolver.navigate).toHaveBeenCalledWith('PAYMENT', 'p1');
   });
 
@@ -93,7 +95,7 @@ describe('NotificationBellComponent', () => {
 
     expect(api.markAsRead).not.toHaveBeenCalled();
     expect(resolver.navigate).not.toHaveBeenCalled();
-    expect(component.panel.hide).not.toHaveBeenCalled();
+    expect(panelHideMock).not.toHaveBeenCalled();
   });
 
   it('should handle clicks on the explicit notification action', () => {

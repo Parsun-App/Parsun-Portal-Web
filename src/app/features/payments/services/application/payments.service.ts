@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { catchError, of, tap } from 'rxjs';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { catchError, of, tap, finalize } from 'rxjs';
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
 import { PortalPaymentList, PortalPaymentDetail } from '@features/payments/models';
 import { PAYMENTS_MESSAGES } from '@features/payments/messages/payments.messages';
@@ -23,6 +24,7 @@ const EMPTY_PAGE: PagedResponse<PortalPaymentList> = {
 export class PaymentsService {
   private readonly api = inject(PaymentsApiService);
   private readonly messageService = inject(MessageService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
   private loadTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly loading = signal(false);
@@ -87,7 +89,12 @@ export class PaymentsService {
     this.load();
   }
 
-  private buildListParams(): { search?: string; dateFrom?: string; dateTo?: string; status?: string } {
+  private buildListParams(): {
+    search?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    status?: string;
+  } {
     const params = this.buildSummaryParams();
     params.status = this.filterStatus() ?? DEFAULT_LIST_STATUS;
     return params;
@@ -145,6 +152,7 @@ export class PaymentsService {
   }
 
   openDetail(id: string): void {
+    this.loadingOverlay.show();
     this.api
       .getById(id)
       .pipe(
@@ -156,6 +164,7 @@ export class PaymentsService {
           this.messageService.add(PAYMENTS_MESSAGES.detailError);
           return of(null as unknown as PortalPaymentDetail);
         }),
+        finalize(() => this.loadingOverlay.hide()),
       )
       .subscribe();
   }

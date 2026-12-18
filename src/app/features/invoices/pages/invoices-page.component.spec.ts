@@ -1,14 +1,15 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { InvoicesPageComponent } from '@features/invoices/pages/invoices-page.component';
 import { InvoicesService } from '@features/invoices/services/application/invoices.service';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { PortalInvoiceList } from '@features/invoices/models';
 
 const INVOICES: PortalInvoiceList[] = [
@@ -23,6 +24,7 @@ const INVOICES: PortalInvoiceList[] = [
     subtotal: 500,
     total: 500,
     paidAmount: 0,
+    pendingApprovalAmount: 0,
     lineCount: 1,
     createdAt: '2026-08-01',
   },
@@ -41,7 +43,7 @@ describe('InvoicesPageComponent', () => {
   let serviceMock: {
     loading: ReturnType<typeof signal<boolean>>;
     invoices: ReturnType<typeof signal<PortalInvoiceList[]>>;
-    detail: ReturnType<typeof signal<unknown | null>>;
+    detail: ReturnType<typeof signal<unknown>>;
     detailDialogVisible: ReturnType<typeof signal<boolean>>;
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
@@ -92,7 +94,7 @@ describe('InvoicesPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [InvoicesPageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         { provide: InvoicesService, useValue: serviceMock },
         {
@@ -167,6 +169,33 @@ describe('InvoicesPageComponent', () => {
     component.openPayDialog(INVOICES[0]);
 
     expect(paymentsApiMock.checkPendingPayment).toHaveBeenCalledWith('i1');
+  });
+
+  it('does not open the payment dialog until the pending payment check finishes', () => {
+    const pending$ = new Subject<never[]>();
+    paymentsApiMock.checkPendingPayment.mockReturnValue(pending$);
+    const overlay = TestBed.inject(LoadingOverlayService);
+
+    component.openPayDialog(INVOICES[0]);
+    expect(component.payDialogVisible()).toBe(false);
+    expect(overlay.loading()).toBe(true);
+
+    pending$.next([]);
+    pending$.complete();
+    expect(component.payDialogVisible()).toBe(true);
+    expect(overlay.loading()).toBe(false);
+  });
+
+  it('waits for the pending payment check before opening the pay-all dialog', () => {
+    const pending$ = new Subject<never[]>();
+    paymentsApiMock.checkPendingPayment.mockReturnValue(pending$);
+
+    component.openPayAll();
+    expect(component.payAllDialogVisible()).toBe(false);
+
+    pending$.next([]);
+    pending$.complete();
+    expect(component.payAllDialogVisible()).toBe(true);
   });
 
   it('should expose the pending payment returned for the invoice being paid', () => {

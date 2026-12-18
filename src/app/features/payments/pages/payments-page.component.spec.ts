@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
@@ -33,7 +33,7 @@ describe('PaymentsPageComponent', () => {
   let serviceMock: {
     loading: ReturnType<typeof signal<boolean>>;
     payments: ReturnType<typeof signal<PortalPaymentList[]>>;
-    detail: ReturnType<typeof signal<unknown | null>>;
+    detail: ReturnType<typeof signal<unknown>>;
     detailDialogVisible: ReturnType<typeof signal<boolean>>;
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
@@ -86,7 +86,7 @@ describe('PaymentsPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PaymentsPageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         { provide: PaymentsService, useValue: serviceMock },
         { provide: PaymentsApiService, useValue: apiMock },

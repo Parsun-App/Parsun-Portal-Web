@@ -1,10 +1,13 @@
+const backendUrl = process.env.BACKEND_URL || 'http://localhost:8080';
+const websocketUrl = backendUrl.replace(/^http/, 'ws');
+
 const PROXY_CONFIG = {
   '/api': {
-    target: 'http://parsun-api-app:8080',
+    target: backendUrl,
     secure: false,
     changeOrigin: true,
-    configure: (proxy, options) => {
-      proxy.on('proxyReq', (proxyReq, req, res) => {
+    configure: (proxy, _options) => {
+      proxy.on('proxyReq', (proxyReq, req, _res) => {
         const contentType = req.headers['content-type'];
         if (contentType && contentType.includes('multipart/form-data')) {
           const cleanContentType = contentType.replace(/;?\s*charset=[^;]*/gi, '');
@@ -14,7 +17,7 @@ const PROXY_CONFIG = {
     },
   },
   '/ws': {
-    target: 'ws://parsun-api-app:8080',
+    target: websocketUrl,
     ws: true,
     secure: false,
     changeOrigin: true,

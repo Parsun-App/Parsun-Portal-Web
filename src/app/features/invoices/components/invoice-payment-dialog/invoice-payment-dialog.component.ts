@@ -40,15 +40,40 @@ export class InvoicePaymentDialogComponent {
   readonly processing = input(false);
   readonly debtPayment = input(false);
   readonly valid = input(false);
+  readonly hasVoucher = input(false);
   readonly pendingPayment = input<PortalPaymentList | null>(null);
   readonly fileSelected = output<{ files: File[] }>();
   readonly submitted = output<void>();
+
+  readonly missingRequirements = computed<string[]>(() => {
+    const missing: string[] = [];
+    const amount = this.amount();
+    if (!Number.isFinite(amount) || amount <= 0) {
+      missing.push('Indica un monto a pagar mayor a 0');
+    } else if (amount > this.fullAmount()) {
+      missing.push('El monto no puede superar el saldo pendiente');
+    }
+    if (!this.methodId()) {
+      missing.push('Selecciona un método de pago');
+    }
+    if (!this.paymentDate()) {
+      missing.push('Selecciona la fecha de pago');
+    }
+    if (!this.reference().trim() && !this.hasVoucher()) {
+      missing.push('Indica una referencia o adjunta el comprobante');
+    }
+    return missing;
+  });
 
   readonly pendingPaymentMethodName = computed(() => {
     const pending = this.pendingPayment();
     if (!pending) return null;
     return this.paymentMethods().find((m) => m.id === pending.paymentMethodId)?.name ?? null;
   });
+
+  onFileSelect(event: { files: File[] | FileList }): void {
+    this.fileSelected.emit({ files: Array.from(event.files) });
+  }
 
   openVoucher(): void {
     const url = this.pendingPayment()?.voucherUrl;

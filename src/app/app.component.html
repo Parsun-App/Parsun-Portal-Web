@@ -1,1 +1,9 @@
-<router-outlet />
+@if (platform.useMobileShell()) {
+  <ion-app>
+    <router-outlet />
+  </ion-app>
+} @else {
+  <router-outlet />
+}
+
+<app-loading-overlay />

@@ -4,13 +4,16 @@
     <meta charset="utf-8" />
     <title>Parsun Portal</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="theme-color" content="#1e40af" />
     <link rel="icon" type="image/png" href="Parsun.png" />
-    <link rel="stylesheet" href="https://unpkg.com/primeicons@7.0.0/primeicons.css" />
     <script>
       (function () {
         if (localStorage.getItem('darkMode') === 'true') {
-          document.documentElement.classList.add('my-app-dark');
+          document.documentElement.classList.add('my-app-dark', 'ion-palette-dark');
         }
       })();
     </script>

@@ -26,6 +26,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
 import { MessageService } from 'primeng/api';
 import { InvoicesService } from '@features/invoices/services/application/invoices.service';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import {
   PaymentsApiService,
@@ -85,6 +86,7 @@ export class InvoicesPageComponent implements OnInit {
   private readonly invoicesService = inject(InvoicesService);
   private readonly invoicesApi = inject(InvoicesApiService);
   private readonly paymentsApi = inject(PaymentsApiService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
   private readonly messageService = inject(MessageService);
 
   readonly loading = this.invoicesService.loading;
@@ -226,9 +228,18 @@ export class InvoicesPageComponent implements OnInit {
     this.payReference.set('');
     this.payFile.set(null);
     this.payPendingPayment.set(null);
-    this.payDialogVisible.set(true);
+    this.loadingOverlay.show();
     this.paymentsApi.checkPendingPayment(invoice.id).subscribe({
-      next: (payments) => this.payPendingPayment.set(payments[0] ?? null),
+      next: (payments) => {
+        this.loadingOverlay.hide();
+        this.payPendingPayment.set(payments[0] ?? null);
+        this.payDialogVisible.set(true);
+      },
+      error: () => {
+        this.loadingOverlay.hide();
+        this.payPendingPayment.set(null);
+        this.payDialogVisible.set(true);
+      },
     });
   }
 
@@ -280,9 +291,18 @@ export class InvoicesPageComponent implements OnInit {
     this.payAllReference.set('');
     this.payAllFile.set(null);
     this.payAllPendingPayment.set(null);
-    this.payAllDialogVisible.set(true);
+    this.loadingOverlay.show();
     this.paymentsApi.checkPendingPayment().subscribe({
-      next: (payments) => this.payAllPendingPayment.set(payments[0] ?? null),
+      next: (payments) => {
+        this.loadingOverlay.hide();
+        this.payAllPendingPayment.set(payments[0] ?? null);
+        this.payAllDialogVisible.set(true);
+      },
+      error: () => {
+        this.loadingOverlay.hide();
+        this.payAllPendingPayment.set(null);
+        this.payAllDialogVisible.set(true);
+      },
     });
   }
 
@@ -375,10 +395,7 @@ export class InvoicesPageComponent implements OnInit {
   }
 
   invoicePayable(invoice: PortalInvoiceList): number {
-    return Math.max(
-      0,
-      invoice.total - invoice.paidAmount - (invoice.pendingApprovalAmount || 0),
-    );
+    return Math.max(0, invoice.total - invoice.paidAmount - (invoice.pendingApprovalAmount || 0));
   }
   parseDate(dateStr: string): Date {
     return new Date(dateStr + 'T00:00:00');

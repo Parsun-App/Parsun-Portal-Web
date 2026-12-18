@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-page-header',
   standalone: true,
   templateUrl: './page-header.component.html',
+  styleUrls: ['./page-header.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageHeaderComponent {

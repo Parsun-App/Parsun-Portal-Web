@@ -3,7 +3,7 @@ const PASSWORD_MAX_LENGTH = 100;
 const UPPERCASE_PATTERN = /[A-Z]/;
 const LOWERCASE_PATTERN = /[a-z]/;
 const DIGIT_PATTERN = /[0-9]/;
-const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
+const SPECIAL_CHAR_PATTERN = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/;
 
 export function getPasswordError(value: string, rif: string | null): string {
   if (!value) return '';

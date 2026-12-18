@@ -1,12 +1,23 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { finalize } from 'rxjs';
 import { PdfViewerConfig, PdfViewerState } from '@core/pdf-viewer/models';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { FileDownloadService } from '@core/platform/file-download.service';
+import { PlatformService } from '@core/platform/platform.service';
+
+const DEFAULT_FILE_NAME = 'documento.pdf';
 
 @Injectable({ providedIn: 'root' })
 export class PdfViewerService {
   private http = inject(HttpClient);
   private sanitizer = inject(DomSanitizer);
+  private fileDownload = inject(FileDownloadService);
+  private platform = inject(PlatformService);
+  private loadingOverlay = inject(LoadingOverlayService);
+
+  private blob: Blob | null = null;
 
   private state = signal<PdfViewerState>({
     visible: false,
@@ -32,7 +43,7 @@ export class PdfViewerService {
 
     this.state.update((s) => ({
       ...s,
-      visible: true,
+      visible: false,
       loading: true,
       error: null,
       config,
@@ -45,23 +56,30 @@ export class PdfViewerService {
       });
     }
 
-    this.http.get(config.url, { params, responseType: 'blob' }).subscribe({
-      next: (blob) => {
-        const blobUrl = URL.createObjectURL(blob);
-        this.state.update((s) => ({
-          ...s,
-          loading: false,
-          pdfBlobUrl: blobUrl,
-        }));
-      },
-      error: () => {
-        this.state.update((s) => ({
-          ...s,
-          loading: false,
-          error: 'Error al cargar el documento PDF. Por favor, intente nuevamente.',
-        }));
-      },
-    });
+    this.loadingOverlay.show();
+    this.http
+      .get(config.url, { params, responseType: 'blob' })
+      .pipe(finalize(() => this.loadingOverlay.hide()))
+      .subscribe({
+        next: (blob) => {
+          this.blob = blob;
+          const blobUrl = URL.createObjectURL(blob);
+          this.state.update((s) => ({
+            ...s,
+            visible: true,
+            loading: false,
+            pdfBlobUrl: blobUrl,
+          }));
+        },
+        error: () => {
+          this.state.update((s) => ({
+            ...s,
+            visible: true,
+            loading: false,
+            error: 'Error al cargar el documento PDF. Por favor, intente nuevamente.',
+          }));
+        },
+      });
   }
 
   close(): void {
@@ -76,20 +94,22 @@ export class PdfViewerService {
   }
 
   download(): void {
-    const blobUrl = this.state().pdfBlobUrl;
-    const config = this.state().config;
-
-    if (!blobUrl || !config) return;
-
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = config.fileName || 'documento.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    if (!this.blob || !this.state().config) return;
+    const fileName = this.state().config?.fileName || DEFAULT_FILE_NAME;
+    void this.fileDownload.download(this.blob, fileName);
   }
 
   openInBrowser(): void {
+    if (this.platform.isTauri()) {
+      if (!this.blob || !this.state().config) return;
+      const fileName = this.state().config?.fileName || DEFAULT_FILE_NAME;
+      void this.fileDownload.openInSystemViewer(this.blob, fileName);
+      return;
+    }
+    if (this.platform.isNativePlatform()) {
+      this.download();
+      return;
+    }
     const blobUrl = this.state().pdfBlobUrl;
     if (!blobUrl) return;
     window.open(blobUrl, '_blank');
@@ -100,5 +120,6 @@ export class PdfViewerService {
     if (currentBlobUrl) {
       URL.revokeObjectURL(currentBlobUrl);
     }
+    this.blob = null;
   }
 }

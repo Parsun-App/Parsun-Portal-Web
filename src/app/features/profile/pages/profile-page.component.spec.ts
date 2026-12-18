@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
@@ -53,7 +53,7 @@ describe('ProfilePageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProfilePageComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideRouter([]),
         MessageService,
         { provide: ProfileService, useValue: serviceMock },
@@ -81,6 +81,13 @@ describe('ProfilePageComponent', () => {
   it('should render the legal name when the profile is loaded', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Inversiones Global S.A.');
+  });
+
+  it('should not render payment type or customer type fields', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).not.toContain('Tipo de Pago');
+    expect(text).not.toContain('CREDIT');
+    expect(text).not.toContain('JURIDICO');
   });
 
   it('should render the fallback empty state when the profile is not loaded', () => {

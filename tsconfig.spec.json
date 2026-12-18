@@ -1,21 +1,29 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "rootDir": "./src",
     "outDir": "./out-tsc/spec",
-    "types": ["jasmine"],
-    "baseUrl": "./",
+    "types": ["node", "vite-plus/test/globals"],
     "paths": {
-      "@env/*": ["src/environments/*"],
-      "@environments/*": ["src/environments/*"],
-      "@app/*": ["src/app/*"],
-      "@shared/*": ["src/app/shared/*"],
-      "@shared": ["src/app/shared"],
-      "@theme/*": ["src/app/theme/*"],
-      "@theme": ["src/app/theme"],
-      "@core/*": ["src/app/core/*"],
-      "@core": ["src/app/core"],
-      "@features/*": ["src/app/features/*"]
+      "@env/*": ["./src/environments/*"],
+      "@environments/*": ["./src/environments/*"],
+      "@app/*": ["./src/app/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@shared": ["./src/app/shared"],
+      "@theme/*": ["./src/app/theme/*"],
+      "@theme": ["./src/app/theme"],
+      "@core/*": ["./src/app/core/*"],
+      "@core": ["./src/app/core"],
+      "@features/*": ["./src/app/features/*"]
     }
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

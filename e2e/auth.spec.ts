@@ -55,7 +55,9 @@ test.describe('Customer portal authentication entry point', () => {
     await expect(page.evaluate(() => localStorage.getItem('accessToken'))).resolves.toBe(
       'portal-e2e-access-token',
     );
-    await expect(page.evaluate(() => JSON.parse(localStorage.getItem('customer') ?? '{}'))).resolves.toMatchObject({
+    await expect(
+      page.evaluate(() => JSON.parse(localStorage.getItem('customer') ?? '{}')),
+    ).resolves.toMatchObject({
       rif: 'J-12345678-9',
       legalName: 'Inversiones Global S.A.',
     });
