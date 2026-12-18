@@ -60,7 +60,7 @@
           (click)="openDetail(product)"
         >
           <div
-            class="aspect-square overflow-hidden bg-surface-100 dark:bg-surface-900 flex items-center justify-center"
+            class="aspect-square overflow-hidden bg-white dark:bg-surface-900 flex items-center justify-center"
           >
             @if (photoUrlFor(product); as photoUrl) {
               <p-image
@@ -68,7 +68,7 @@
                 [alt]="product.name"
                 [preview]="true"
                 class="w-full h-full"
-                imageClass="w-full h-full object-cover"
+                imageClass="w-full h-full object-contain p-2"
                 (onImageError)="onPhotoError(product)"
               >
               </p-image>
@@ -134,7 +134,7 @@
                   width="48"
                   height="48"
                   [preview]="true"
-                  imageClass="rounded-lg object-cover"
+                  imageClass="rounded-lg object-contain p-1"
                   (onImageError)="onPhotoError(product)"
                   class="shrink-0"
                 >
@@ -261,7 +261,7 @@
                     width="40"
                     height="40"
                     [preview]="true"
-                    imageClass="rounded object-cover"
+                    imageClass="rounded object-contain p-0.5"
                     (onImageError)="onPhotoError(product)"
                     class="inline-block"
                   >

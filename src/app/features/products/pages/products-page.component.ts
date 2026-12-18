@@ -1,5 +1,6 @@
 import {
   Component,
+  effect,
   inject,
   signal,
   computed,
@@ -82,6 +83,13 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
     () => Boolean(this.searchTerm()) || Boolean(this.selectedCategory()),
   );
   readonly isGridView = computed(() => this.viewMode() === 'grid');
+
+  constructor() {
+    effect(() => {
+      this.products();
+      this.failedPhotos.set(new Set());
+    });
+  }
 
   readonly emptyConfig = computed(() => {
     if (this.hasActiveFilters()) {
