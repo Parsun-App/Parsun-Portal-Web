@@ -164,6 +164,28 @@ describe('ProductsPageComponent', () => {
     expect(component.stockLabel(0)).toBe('Agotado');
   });
 
+  it('should not open the detail dialog when clicking a product photo', () => {
+    serviceMock.products.set([{ ...PRODUCTS[0], photo: 'demo.jpg' }]);
+    fixture.detectChanges();
+
+    const image = fixture.nativeElement.querySelector('p-image') as HTMLElement;
+    image.click();
+    fixture.detectChanges();
+
+    expect(component.dialogVisible()).toBe(false);
+  });
+
+  it('should open the detail dialog when clicking a product card', () => {
+    serviceMock.products.set([{ ...PRODUCTS[0], photo: 'demo.jpg' }]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('p-image').closest('div[class*="rounded-xl"]');
+    card.click();
+    fixture.detectChanges();
+
+    expect(component.dialogVisible()).toBe(true);
+  });
+
   it('should toggle between table and grid views', () => {
     expect(component.viewMode()).toBe('grid');
     component.toggleView();

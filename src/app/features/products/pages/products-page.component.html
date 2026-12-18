@@ -70,6 +70,7 @@
                 class="w-full h-full"
                 imageClass="w-full h-full object-contain p-2"
                 (onImageError)="onPhotoError(product)"
+                (click)="$event.stopPropagation()"
               >
               </p-image>
             } @else {
@@ -136,6 +137,7 @@
                   [preview]="true"
                   imageClass="rounded-lg object-contain p-1"
                   (onImageError)="onPhotoError(product)"
+                  (click)="$event.stopPropagation()"
                   class="shrink-0"
                 >
                 </p-image>
@@ -263,6 +265,7 @@
                     [preview]="true"
                     imageClass="rounded object-contain p-0.5"
                     (onImageError)="onPhotoError(product)"
+                    (click)="$event.stopPropagation()"
                     class="inline-block"
                   >
                   </p-image>
