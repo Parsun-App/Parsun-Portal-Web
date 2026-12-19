@@ -51,6 +51,7 @@ const PORTAL_DASHBOARD: PortalDashboard = {
   confirmedOrders: 1,
   pendingInvoices: 1,
   pendingAmount: 400,
+  availableBalance: 125,
   recentActivity: [],
   pendingOrders: 2,
 };
@@ -136,6 +137,13 @@ describe('DashboardPageComponent', () => {
     expect(text).toContain('REF-AB-77');
     expect(text).toContain('F-000123');
     expect(text).toContain('C-000099');
+  });
+
+  it('should include the available balance as a currency stat card', () => {
+    const card = component.buildStats(PORTAL_DASHBOARD).find((c) => c.label === 'Saldo a Favor');
+    expect(card?.value).toBe(125);
+    expect(card?.isCurrency).toBe(true);
+    expect(card?.route).toBe('/invoices');
   });
 
   it('should display the full pending amount in the template', () => {

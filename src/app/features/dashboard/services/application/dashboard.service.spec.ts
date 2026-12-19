@@ -9,6 +9,7 @@ import { DASHBOARD_MESSAGES } from '@features/dashboard/messages/dashboard.messa
 
 const DASHBOARD: PortalDashboard = {
   draftQuotes: 2,
+  availableBalance: 0,
   confirmedOrders: 1,
   pendingInvoices: 1,
   pendingAmount: 400,

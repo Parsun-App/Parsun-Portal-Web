@@ -173,7 +173,19 @@ export class DashboardPageComponent implements OnInit {
         gradient: 'linear-gradient(135deg, #b91c2c, #dc2626)',
       },
       this.pendingAmountCard(data.pendingAmount),
+      this.availableBalanceCard(data.availableBalance),
     ];
+  }
+
+  private availableBalanceCard(balance: number): StatCard {
+    return {
+      label: 'Saldo a Favor',
+      value: balance,
+      icon: 'pi pi-wallet',
+      route: '/invoices',
+      gradient: 'linear-gradient(135deg, #059669, #10b981)',
+      isCurrency: true,
+    };
   }
 
   private pendingAmountCard(amount: number): StatCard {
