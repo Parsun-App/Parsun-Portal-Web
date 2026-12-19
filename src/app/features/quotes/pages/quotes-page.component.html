@@ -73,12 +73,6 @@
                 }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-surface-500 dark:text-surface-400">Vence</span>
-                <span class="text-surface-900 dark:text-surface-100">{{
-                  quote.expiryDate | date: 'dd/MM/yy'
-                }}</span>
-              </div>
-              <div class="flex justify-between">
                 <span class="text-surface-500 dark:text-surface-400">Subtotal</span>
                 <span class="text-surface-900 dark:text-surface-100 font-medium tabular-nums">{{
                   quote.subtotal | currency: 'USD' : 'symbol'
@@ -145,11 +139,6 @@
                 Estado
               </th>
               <th
-                class="text-left px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider"
-              >
-                Vence
-              </th>
-              <th
                 class="text-right px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider"
               >
                 Subtotal
@@ -176,9 +165,6 @@
                   [value]="getStatusLabel(quote.status)"
                   [severity]="statusSeverity(quote.status)"
                 />
-              </td>
-              <td class="px-4 py-3 text-sm text-surface-600 dark:text-surface-400">
-                {{ quote.expiryDate | date: 'dd/MM/yy' }}
               </td>
               <td class="px-4 py-3 text-right font-medium tabular-nums">
                 {{ quote.subtotal | currency: 'USD' : 'symbol' }}
