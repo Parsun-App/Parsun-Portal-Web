@@ -198,10 +198,18 @@
   [detail]="detail()"
   (editRequested)="editQuote($event)"
   (cancelRequested)="cancelQuote($event)"
+  (pdfRequested)="openQuotePdf($event)"
   (closed)="clearFocus()"
 />
 
-<p-confirmdialog />
+<app-cancel-reason-dialog
+  [(visible)]="cancelDialogVisible"
+  title="Cancelar presupuesto"
+  message="¿Seguro que deseas cancelar este presupuesto? Indica el motivo."
+  (confirmed)="confirmCancelQuote($event)"
+/>
+
+<app-pdf-viewer-dialog />
 
 <app-quote-form-dialog
   [(visible)]="createDialogVisible"

@@ -158,6 +158,14 @@
     <div class="flex w-full flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap gap-1">
         @if (detail(); as quote) {
+          <p-button
+            icon="pi pi-file-pdf"
+            label="Ver reporte de presupuesto"
+            (onClick)="pdfRequested.emit(quote.id)"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+          />
           @if (isDraft(quote.status)) {
             <p-button
               icon="pi pi-pencil"

@@ -58,7 +58,11 @@ export class PdfViewerService {
 
     this.loadingOverlay.show();
     this.http
-      .get(config.url, { params, responseType: 'blob' })
+      .get(config.url, {
+        params,
+        responseType: 'blob',
+        headers: { 'Accept-Language': 'es' },
+      })
       .pipe(finalize(() => this.loadingOverlay.hide()))
       .subscribe({
         next: (blob) => {

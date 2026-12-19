@@ -22,9 +22,15 @@
     [ariaLabel]="ariaLabel()"
     pTooltip="Acciones"
     tooltipPosition="top"
+    [style.visibility]="popoverOpen() ? 'hidden' : 'visible'"
     (onClick)="actionsPopover.toggle($event)"
   />
-  <p-popover #actionsPopover appendTo="body">
+  <p-popover
+    #actionsPopover
+    [appendTo]="'body'"
+    (onShow)="popoverOpen.set(true)"
+    (onHide)="popoverOpen.set(false)"
+  >
     <div class="flex min-w-52 flex-col gap-1 p-1">
       @for (action of orderedActions(); track action.label) {
         <p-button

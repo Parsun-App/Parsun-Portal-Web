@@ -59,6 +59,16 @@ describe('PdfViewerService', () => {
     expect(downloadBlob).toHaveBeenCalledWith(blob, 'catalogo.pdf');
   });
 
+  it('requests PDF documents in Spanish', () => {
+    const { service, http } = configure(false);
+    const blob = new Blob(['pdf'], { type: 'application/pdf' });
+
+    service.open({ url: '/api/pdf', title: 'Documento', fileName: 'doc.pdf' });
+    const request = http.expectOne('/api/pdf');
+    expect(request.request.headers.get('Accept-Language')).toBe('es');
+    request.flush(blob);
+  });
+
   it('keeps the dialog hidden until the PDF blob finishes loading', () => {
     const { service, http } = configure(false);
     const blob = new Blob(['pdf'], { type: 'application/pdf' });

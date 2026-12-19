@@ -21,6 +21,7 @@ export class QuoteDetailDialogComponent {
   readonly detail = input<PortalQuoteDetail | null>(null);
   readonly editRequested = output<string>();
   readonly cancelRequested = output<string>();
+  readonly pdfRequested = output<string>();
   readonly closed = output<void>();
   readonly getStatusLabel = getStatusLabel;
 

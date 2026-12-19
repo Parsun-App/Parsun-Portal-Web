@@ -12,7 +12,6 @@ import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
 import type { PagedResponse } from '@shared/models';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const CANCEL_REASON = 'Cancelado por el cliente';
 const EMPTY_PAGE: PagedResponse<PortalOrderList> = {
   content: [],
   totalElements: 0,
@@ -241,11 +240,12 @@ export class OrdersService {
       .subscribe();
   }
 
-  cancelOrder(id: string): void {
+  cancelOrder(id: string, reason: string): void {
     this.api
-      .cancel(id, CANCEL_REASON)
+      .cancel(id, reason)
       .pipe(
         tap(() => {
+          this.detailDialogVisible.set(false);
           this.messageService.add(ORDERS_MESSAGES.cancelSuccess);
           this.load();
         }),

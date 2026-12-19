@@ -27,6 +27,8 @@ import type { PaginatorState } from 'primeng/paginator';
 import { MessageService } from 'primeng/api';
 import { InvoicesService } from '@features/invoices/services/application/invoices.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
+import { environment } from '@env/environment';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import {
   PaymentsApiService,
@@ -78,6 +80,7 @@ type StatusSeverity = 'info' | 'success' | 'danger' | 'warn' | 'secondary' | 'co
     ListActionButtonsComponent,
     MetricCardComponent,
     PageHeaderComponent,
+    PdfViewerDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './invoices-page.component.html',
@@ -88,6 +91,7 @@ export class InvoicesPageComponent implements OnInit {
   private readonly invoicesApi = inject(InvoicesApiService);
   private readonly paymentsApi = inject(PaymentsApiService);
   private readonly loadingOverlay = inject(LoadingOverlayService);
+  private readonly pdfViewerService = inject(PdfViewerService);
   private readonly messageService = inject(MessageService);
 
   readonly loading = this.invoicesService.loading;
@@ -408,9 +412,27 @@ export class InvoicesPageComponent implements OnInit {
     this.invoicesService.openDetail(id);
   }
 
+  openInvoicePdf(id: string): void {
+    const detail = this.detail();
+    const number =
+      detail?.id === id
+        ? detail.invoiceNumber
+        : this.invoices().find((item) => item.id === id)?.invoiceNumber;
+    this.pdfViewerService.open({
+      url: `${environment.apiUrl}/portal/invoices/${id}/pdf`,
+      title: 'Reporte de Factura',
+      fileName: number ? `factura-${number}.pdf` : 'factura.pdf',
+    });
+  }
+
   actionsFor(invoice: PortalInvoiceList): ListAction[] {
     const actions: ListAction[] = [
       { label: 'Ver detalle', icon: 'pi pi-eye', command: () => this.openDetail(invoice.id) },
+      {
+        label: 'Ver reporte de factura',
+        icon: 'pi pi-file-pdf',
+        command: () => this.openInvoicePdf(invoice.id),
+      },
     ];
     if (this.isPending(invoice)) {
       actions.push({

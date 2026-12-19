@@ -274,7 +274,11 @@
   }
 </div>
 
-<app-invoice-detail-dialog [(visible)]="detailDialogVisible" [detail]="detail()" />
+<app-invoice-detail-dialog
+  [(visible)]="detailDialogVisible"
+  [detail]="detail()"
+  (pdfRequested)="openInvoicePdf($event)"
+/>
 
 <app-invoice-payment-dialog
   [(visible)]="payDialogVisible"
@@ -312,3 +316,5 @@
   (fileSelected)="onPayAllFileSelected($event)"
   (submitted)="submitPayAll()"
 />
+
+<app-pdf-viewer-dialog />

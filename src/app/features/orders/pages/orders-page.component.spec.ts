@@ -11,6 +11,7 @@ import { OrdersPageComponent } from '@features/orders/pages/orders-page.componen
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { PortalOrderList } from '@features/orders/models';
 import { PortalProduct } from '@features/products/models';
+import { PdfViewerService } from '@core/pdf-viewer';
 
 const PRODUCTS: PortalProduct[] = [
   {
@@ -205,12 +206,15 @@ describe('OrdersPageComponent', () => {
     expect(component.detailDialogVisible()).toBe(false);
   });
 
-  it('should ask for confirmation before cancelling an order and delegate on accept', () => {
+  it('should open the cancellation dialog and delegate the cancellation reason', () => {
     component.cancelOrder('o1');
-    expect(confirmationMock.confirm).toHaveBeenCalledTimes(1);
-    const config = confirmationMock.confirm.mock.calls[0][0];
-    config.accept?.();
-    expect(serviceMock.cancelOrder).toHaveBeenCalledWith('o1');
+    expect(component.cancelDialogVisible()).toBe(true);
+    expect(component.cancelTargetId()).toBe('o1');
+
+    component.confirmCancelOrder('Cliente desistió');
+    expect(serviceMock.cancelOrder).toHaveBeenCalledWith('o1', 'Cliente desistió');
+    expect(component.cancelDialogVisible()).toBe(false);
+    expect(component.cancelTargetId()).toBeNull();
   });
 
   it('should map draft orders to the secondary severity like the app', () => {
@@ -273,5 +277,27 @@ describe('OrdersPageComponent', () => {
   it('should render the page title', () => {
     const h1 = fixture.nativeElement.querySelector('h1');
     expect(h1.textContent.trim()).toBe('Pedidos');
+  });
+
+  it('should expose the report action right below detail and cancel last', () => {
+    const actions = component.actionsFor(ORDERS[0]);
+    expect(actions.map((item) => item.label)).toEqual([
+      'Ver detalle',
+      'Ver reporte de pedido',
+      'Editar',
+      'Cancelar',
+    ]);
+    expect(actions[1].icon).toBe('pi pi-file-pdf');
+  });
+
+  it('should open the order PDF report in the PDF viewer', () => {
+    const open = vi.spyOn(TestBed.inject(PdfViewerService), 'open').mockImplementation(() => {});
+    component.openOrderPdf('o1');
+
+    expect(open).toHaveBeenCalledWith({
+      url: '/api/portal/orders/o1/pdf',
+      title: 'Reporte de Pedido',
+      fileName: 'pedido-ORD-0001.pdf',
+    });
   });
 });

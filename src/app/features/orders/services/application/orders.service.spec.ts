@@ -186,8 +186,8 @@ describe('OrdersService', () => {
     apiMock.cancel.mockReturnValue(of(void 0));
     const service = createService();
     const listCallsBefore = apiMock.list.mock.calls.length;
-    service.cancelOrder('o1');
-    expect(apiMock.cancel).toHaveBeenCalledWith('o1', 'Cancelado por el cliente');
+    service.cancelOrder('o1', 'Cliente desistió');
+    expect(apiMock.cancel).toHaveBeenCalledWith('o1', 'Cliente desistió');
     expect(messageMock.add).toHaveBeenCalledWith(ORDERS_MESSAGES.cancelSuccess);
     expect(apiMock.list.mock.calls.length).toBe(listCallsBefore + 1);
   });
@@ -196,7 +196,7 @@ describe('OrdersService', () => {
     apiMock.cancel.mockReturnValue(throwError(() => new Error('boom')));
     const service = createService();
     const listCallsBefore = apiMock.list.mock.calls.length;
-    service.cancelOrder('o1');
+    service.cancelOrder('o1', 'Cliente desistió');
     expect(messageMock.add).toHaveBeenCalledWith(ORDERS_MESSAGES.cancelError);
     expect(apiMock.list.mock.calls.length).toBe(listCallsBefore);
   });

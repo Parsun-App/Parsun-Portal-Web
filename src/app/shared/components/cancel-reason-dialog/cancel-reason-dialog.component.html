@@ -1,0 +1,65 @@
+<p-dialog
+  [focusOnShow]="false"
+  [(visible)]="visible"
+  (onHide)="reason.set('')"
+  [modal]="true"
+  [appendTo]="'body'"
+  [draggable]="false"
+  [closable]="true"
+  [style]="{ width: 'min(32rem, calc(100vw - 2rem))' }"
+  styleClass="portal-form-dialog"
+>
+  <ng-template #header>
+    <div class="flex min-w-0 flex-1 items-center gap-3">
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+        style="background: rgba(185, 28, 44, 0.12); color: #b91c2c"
+      >
+        <i class="pi pi-exclamation-triangle text-lg"></i>
+      </span>
+      <div class="min-w-0">
+        <h2 class="truncate text-lg font-semibold text-surface-900 dark:text-surface-100">
+          {{ title() }}
+        </h2>
+        <p class="text-xs text-surface-500">{{ message() }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-2">
+    <label
+      for="cancel-reason"
+      class="text-[11px] font-semibold uppercase tracking-wide text-surface-500"
+    >
+      Motivo de cancelación <span class="text-red-500">*</span>
+    </label>
+    <textarea
+      id="cancel-reason"
+      data-testid="cancel-reason-input"
+      pTextarea
+      [(ngModel)]="reason"
+      rows="3"
+      maxlength="500"
+      placeholder="Describe el motivo de la cancelación"
+      class="w-full"
+      [ngModelOptions]="{ standalone: true }"
+    ></textarea>
+    <small class="text-xs text-surface-500">
+      El motivo de cancelación es obligatorio para confirmar.
+    </small>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex w-full justify-end gap-2">
+      <p-button label="Volver" [outlined]="true" (click)="visible.set(false)" />
+      <p-button
+        data-testid="confirm-cancel-button"
+        label="Sí, cancelar"
+        icon="pi pi-trash"
+        severity="danger"
+        [disabled]="!valid()"
+        (click)="submit()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

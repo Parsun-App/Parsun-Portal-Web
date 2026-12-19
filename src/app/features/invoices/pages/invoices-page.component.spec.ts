@@ -11,6 +11,7 @@ import { InvoicesApiService } from '@features/invoices/services/api/invoices-api
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { PortalInvoiceList } from '@features/invoices/models';
+import { PdfViewerService } from '@core/pdf-viewer';
 
 const INVOICES: PortalInvoiceList[] = [
   {
@@ -407,5 +408,26 @@ describe('InvoicesPageComponent', () => {
       expect.objectContaining({ useBalance: true, balanceAmount: 50 }),
       undefined,
     );
+  });
+
+  it('should expose the report action right below detail for each invoice', () => {
+    const actions = component.actionsFor(INVOICES[0]);
+    expect(actions.map((item) => item.label)).toEqual([
+      'Ver detalle',
+      'Ver reporte de factura',
+      'Pagar',
+    ]);
+    expect(actions[1].icon).toBe('pi pi-file-pdf');
+  });
+
+  it('should open the invoice PDF report in the PDF viewer', () => {
+    const open = vi.spyOn(TestBed.inject(PdfViewerService), 'open').mockImplementation(() => {});
+    component.openInvoicePdf('i1');
+
+    expect(open).toHaveBeenCalledWith({
+      url: '/api/portal/invoices/i1/pdf',
+      title: 'Reporte de Factura',
+      fileName: 'factura-FAC-0001.pdf',
+    });
   });
 });

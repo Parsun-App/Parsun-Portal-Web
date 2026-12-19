@@ -15,6 +15,7 @@ describe('ListActionButtonsComponent', () => {
       { label: 'Cancelar', icon: 'pi pi-trash', command: vi.fn(), danger: true },
       { label: 'Ver detalle', icon: 'pi pi-eye', command: vi.fn() },
       { label: 'Editar', icon: 'pi pi-pencil', command: vi.fn() },
+      { label: 'Ver reporte de pedido', icon: 'pi pi-file-pdf', command: vi.fn() },
     ]);
     fixture.detectChanges();
   });
@@ -22,9 +23,10 @@ describe('ListActionButtonsComponent', () => {
   it('orders view, edit and cancellation before module-specific actions', () => {
     expect(component.orderedActions().map((action) => action.label)).toEqual([
       'Ver detalle',
+      'Ver reporte de pedido',
       'Editar',
-      'Cancelar',
       'Pagar',
+      'Cancelar',
     ]);
   });
 
@@ -50,6 +52,14 @@ describe('ListActionButtonsComponent', () => {
     ) as HTMLButtonElement;
     payButton.click();
     expect(command).toHaveBeenCalledOnce();
+  });
+
+  it('hides the three-dot trigger while the popover is open', () => {
+    const trigger = fixture.nativeElement.querySelector('p-button') as HTMLElement;
+    expect(trigger.style.visibility).toBe('visible');
+    component.popoverOpen.set(true);
+    fixture.detectChanges();
+    expect(trigger.style.visibility).toBe('hidden');
   });
 
   it('renders one centered three-dot trigger', () => {

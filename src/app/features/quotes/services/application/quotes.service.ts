@@ -208,9 +208,9 @@ export class QuotesService {
       .subscribe();
   }
 
-  cancelQuote(id: string): void {
+  cancelQuote(id: string, reason: string): void {
     this.api
-      .cancel(id, 'Cancelado por cliente')
+      .cancel(id, reason)
       .pipe(
         tap(() => {
           this.detailDialogVisible.set(false);

@@ -12,7 +12,6 @@ import { TableModule, TablePageEvent } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -25,11 +24,12 @@ import { PopoverModule } from 'primeng/popover';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
-import { ConfirmationService } from 'primeng/api';
 import { Subject, finalize, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
+import { environment } from '@env/environment';
 import { PortalOrderList } from '@features/orders/models';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { ProductSelectorResult } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
@@ -46,6 +46,7 @@ import {
 import { OrderDetailDialogComponent } from '@features/orders/components/order-detail-dialog/order-detail-dialog.component';
 import { OrderFormDialogComponent } from '@features/orders/components/order-form-dialog/order-form-dialog.component';
 import { ProductSelectorDialogComponent } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
+import { CancelReasonDialogComponent } from '@shared/components/cancel-reason-dialog/cancel-reason-dialog.component';
 
 import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
 import { clearNotificationFocusFromUrl } from '@shared/utils/notification-focus-url';
@@ -69,7 +70,6 @@ interface FormLine {
     TagModule,
     DialogModule,
     ButtonModule,
-    ConfirmDialogModule,
     TooltipModule,
     IconFieldModule,
     InputIconModule,
@@ -89,8 +89,9 @@ interface FormLine {
     OrderFormDialogComponent,
     ProductSelectorDialogComponent,
     PageHeaderComponent,
+    PdfViewerDialogComponent,
+    CancelReasonDialogComponent,
   ],
-  providers: [ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orders-page.component.html',
 })
@@ -99,8 +100,8 @@ export class OrdersPageComponent implements OnInit {
   readonly colors = PORTAL_MODULE_COLORS;
   private readonly ordersService = inject(OrdersService);
   private readonly loadingOverlay = inject(LoadingOverlayService);
+  private readonly pdfViewerService = inject(PdfViewerService);
   private readonly productsApi = inject(ProductsApiService);
-  private readonly confirmationService = inject(ConfirmationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -148,6 +149,8 @@ export class OrdersPageComponent implements OnInit {
   readonly lines = signal<FormLine[]>([this.emptyLine()]);
   readonly isEditing = signal(false);
   readonly editingOrderId = signal<string | null>(null);
+  readonly cancelDialogVisible = signal(false);
+  readonly cancelTargetId = signal<string | null>(null);
 
   readonly draftTotal = computed(() =>
     this.lines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
@@ -413,9 +416,27 @@ export class OrdersPageComponent implements OnInit {
     this.ordersService.openDetail(id);
   }
 
+  openOrderPdf(id: string): void {
+    const detail = this.detail();
+    const number =
+      detail?.id === id
+        ? detail.orderNumber
+        : this.orders().find((item) => item.id === id)?.orderNumber;
+    this.pdfViewerService.open({
+      url: `${environment.apiUrl}/portal/orders/${id}/pdf`,
+      title: 'Reporte de Pedido',
+      fileName: number ? `pedido-${number}.pdf` : 'pedido.pdf',
+    });
+  }
+
   actionsFor(order: PortalOrderList): ListAction[] {
     const actions: ListAction[] = [
       { label: 'Ver detalle', icon: 'pi pi-eye', command: () => this.openDetail(order.id) },
+      {
+        label: 'Ver reporte de pedido',
+        icon: 'pi pi-file-pdf',
+        command: () => this.openOrderPdf(order.id),
+      },
     ];
     if (this.isDraft(order.status)) {
       actions.push(
@@ -485,16 +506,17 @@ export class OrdersPageComponent implements OnInit {
   }
 
   cancelOrder(id: string): void {
-    this.confirmationService.confirm({
-      message: '¿Está seguro de cancelar este pedido?',
-      header: 'Confirmar Cancelación',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Sí, cancelar',
-      rejectLabel: 'Volver',
-      accept: () => {
-        this.ordersService.cancelOrder(id);
-      },
-    });
+    this.cancelTargetId.set(id);
+    this.cancelDialogVisible.set(true);
+  }
+
+  confirmCancelOrder(reason: string): void {
+    const id = this.cancelTargetId();
+    if (id) {
+      this.ordersService.cancelOrder(id, reason);
+    }
+    this.cancelTargetId.set(null);
+    this.cancelDialogVisible.set(false);
   }
 
   statusSeverity(status: string): StatusSeverity {

@@ -142,6 +142,14 @@
     <div class="flex w-full flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap gap-1">
         @if (detail(); as order) {
+          <p-button
+            icon="pi pi-file-pdf"
+            label="Ver reporte de pedido"
+            (onClick)="pdfRequested.emit(order.id)"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+          />
           @if (isDraft(order.status)) {
             <p-button
               icon="pi pi-pencil"

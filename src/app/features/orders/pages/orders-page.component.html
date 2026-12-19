@@ -184,6 +184,7 @@
   [detail]="detail()"
   (editRequested)="editOrder($event)"
   (cancelRequested)="cancelOrder($event)"
+  (pdfRequested)="openOrderPdf($event)"
   (closed)="clearFocus()"
 />
 
@@ -208,4 +209,11 @@
   (selectionConfirmed)="onProductSelected($event)"
 />
 
-<p-confirmdialog />
+<app-cancel-reason-dialog
+  [(visible)]="cancelDialogVisible"
+  title="Cancelar pedido"
+  message="¿Seguro que deseas cancelar este pedido? Indica el motivo."
+  (confirmed)="confirmCancelOrder($event)"
+/>
+
+<app-pdf-viewer-dialog />

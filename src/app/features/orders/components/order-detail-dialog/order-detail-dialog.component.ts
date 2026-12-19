@@ -21,6 +21,7 @@ export class OrderDetailDialogComponent {
   readonly detail = input<PortalOrderDetail | null>(null);
   readonly editRequested = output<string>();
   readonly cancelRequested = output<string>();
+  readonly pdfRequested = output<string>();
   readonly closed = output<void>();
   readonly getStatusLabel = getStatusLabel;
 
