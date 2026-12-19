@@ -6,6 +6,7 @@ import { InvoicesApiService } from '@features/invoices/services/api/invoices-api
 import { PortalInvoiceList, PortalInvoiceDetail } from '@features/invoices/models';
 import { INVOICES_MESSAGES } from '@features/invoices/messages/invoices.messages';
 const SEARCH_DEBOUNCE_MS = 300;
+export const INVOICES_DEFAULT_STATUSES: readonly string[] = ['PENDING_PAYMENT', 'PARTIALLY_PAID'];
 
 @Injectable({ providedIn: 'root' })
 export class InvoicesService {
@@ -22,7 +23,7 @@ export class InvoicesService {
   readonly detail = signal<PortalInvoiceDetail | null>(null);
   readonly detailDialogVisible = signal(false);
   readonly searchTerm = signal('');
-  readonly filterStatus = signal<string | undefined>(undefined);
+  readonly filterStatus = signal<string[]>([...INVOICES_DEFAULT_STATUSES]);
   readonly dateFrom = signal('');
   readonly dateTo = signal('');
 
@@ -41,7 +42,7 @@ export class InvoicesService {
     const from = this.dateFrom();
     const to = this.dateTo();
     if (search) params.search = search;
-    if (status) params.statuses = [status];
+    if (status.length > 0) params.statuses = status;
     if (from) params.dateFrom = from;
     if (to) params.dateTo = to;
     this.api
@@ -72,8 +73,8 @@ export class InvoicesService {
     this.scheduleLoad();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    this.filterStatus.set(value ?? undefined);
+  onStatusFilterChange(value: string[] | null): void {
+    this.filterStatus.set(value ?? []);
     this.currentPage.set(0);
     this.load();
   }
@@ -93,7 +94,7 @@ export class InvoicesService {
 
   clearFilters(): void {
     this.searchTerm.set('');
-    this.filterStatus.set(undefined);
+    this.filterStatus.set([...INVOICES_DEFAULT_STATUSES]);
     this.dateFrom.set('');
     this.dateTo.set('');
     this.currentPage.set(0);

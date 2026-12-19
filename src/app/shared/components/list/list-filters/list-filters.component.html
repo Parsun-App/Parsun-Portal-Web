@@ -37,17 +37,36 @@
           </div>
           <div class="flex flex-col gap-1">
             <label class="text-xs font-medium text-surface-500" for="status-filter">Estado</label>
-            <p-select
-              inputId="status-filter"
-              [options]="statusOptions()"
-              [ngModel]="status()"
-              (ngModelChange)="statusChanged.emit($event)"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Todos"
-              class="w-full"
-              [ngModelOptions]="{ standalone: true }"
-            />
+            @if (multiStatus()) {
+              <p-multiselect
+                inputId="status-filter"
+                [options]="statusOptions()"
+                [ngModel]="statuses() ?? []"
+                (ngModelChange)="statusesChanged.emit($event)"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Todos"
+                [filterPlaceHolder]="'Buscar...'"
+                display="chip"
+                [maxSelectedLabels]="2"
+                [showClear]="true"
+                [appendTo]="'body'"
+                class="w-full"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            } @else {
+              <p-select
+                inputId="status-filter"
+                [options]="statusOptions()"
+                [ngModel]="status()"
+                (ngModelChange)="statusChanged.emit($event)"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Todos"
+                class="w-full"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            }
           </div>
           <div class="flex flex-col gap-1">
             <label class="text-xs font-medium text-surface-500" for="date-from-filter">Desde</label>

@@ -16,6 +16,7 @@ import { authInterceptor } from '@features/auth/interceptors';
 import { apiUrlInterceptor } from '@core/http/api-url.interceptor';
 import { environment } from '@env/environment';
 import { PortalPreset } from '@core/theme/presets';
+import { PRIMENG_ES_TRANSLATION } from '@core/i18n/primeng-es';
 import { TokenStorageService } from '@core/storage/token-storage.service';
 
 export const appConfig: ApplicationConfig = {
@@ -28,6 +29,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([apiUrlInterceptor, authInterceptor])),
     providePrimeNG({
       license: environment.primeuiLicense,
+      translation: PRIMENG_ES_TRANSLATION,
       theme: {
         preset: PortalPreset,
         options: {

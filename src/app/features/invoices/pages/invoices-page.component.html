@@ -69,13 +69,14 @@
 
   <app-list-filters
     [searchTerm]="searchTerm()"
-    [status]="filterStatus()"
+    [multiStatus]="true"
+    [statuses]="filterStatus()"
     [dateFrom]="dateFromDate()"
     [dateTo]="dateToDate()"
     [activeFilterCount]="activeFilterCount()"
     [statusOptions]="statusOptions"
     (searchChanged)="onSearch($event)"
-    (statusChanged)="onStatusFilterChange($event)"
+    (statusesChanged)="onStatusFilterChange($event)"
     (dateFromChanged)="onDateFromChange($event)"
     (dateToChanged)="onDateToChange($event)"
     (filtersCleared)="clearFilters()"

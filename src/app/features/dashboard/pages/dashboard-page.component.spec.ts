@@ -27,7 +27,7 @@ function createMockService() {
     detailDialogVisible: signal(false),
     createDialogVisible: signal(false),
     searchTerm: signal(''),
-    filterStatus: signal<string | undefined>(undefined),
+    filterStatus: signal<string[]>([]),
     dateFrom: signal(''),
     dateTo: signal(''),
     openCreateDialog: vi.fn(),

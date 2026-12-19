@@ -32,10 +32,8 @@ export class InvoicesApiService {
     if (params?.search) httpParams = httpParams.set('search', params.search);
     if (params?.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params?.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
-    if (params?.statuses) {
-      params.statuses.forEach((s) => {
-        httpParams = httpParams.append('statuses', s);
-      });
+    if (params?.statuses?.length) {
+      httpParams = httpParams.set('statuses', params.statuses.join(','));
     }
     return this.http.get<PagedResponse<PortalInvoiceList>>(this.baseUrl, { params: httpParams });
   }

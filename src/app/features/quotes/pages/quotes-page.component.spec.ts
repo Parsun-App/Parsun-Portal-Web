@@ -5,7 +5,10 @@ import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { Subject, of } from 'rxjs';
 import { QuotesPageComponent } from '@features/quotes/pages/quotes-page.component';
-import { QuotesService } from '@features/quotes/services/application/quotes.service';
+import {
+  QuotesService,
+  QUOTES_DEFAULT_FILTER_STATUSES,
+} from '@features/quotes/services/application/quotes.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { PortalQuoteList } from '@features/quotes/models';
 import { PortalProduct } from '@features/products/models';
@@ -67,7 +70,7 @@ describe('QuotesPageComponent', () => {
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
     dateTo: ReturnType<typeof signal<string>>;
-    filterStatus: ReturnType<typeof signal<string | undefined>>;
+    filterStatus: ReturnType<typeof signal<string[]>>;
     totalElements: ReturnType<typeof signal<number>>;
     currentPage: ReturnType<typeof signal<number>>;
     pageSize: ReturnType<typeof signal<number>>;
@@ -101,7 +104,7 @@ describe('QuotesPageComponent', () => {
       searchTerm: signal(''),
       dateFrom: signal(''),
       dateTo: signal(''),
-      filterStatus: signal<string | undefined>(undefined),
+      filterStatus: signal<string[]>([...QUOTES_DEFAULT_FILTER_STATUSES]),
       totalElements: signal(QUOTES.length),
       currentPage: signal(0),
       pageSize: signal(10),
@@ -160,7 +163,7 @@ describe('QuotesPageComponent', () => {
     expect(component.activeFilterCount()).toBe(0);
     serviceMock.searchTerm.set('acme');
     expect(component.activeFilterCount()).toBe(0);
-    serviceMock.filterStatus.set('SENT');
+    serviceMock.filterStatus.set(['SENT']);
     expect(component.activeFilterCount()).toBe(1);
   });
 
@@ -175,8 +178,8 @@ describe('QuotesPageComponent', () => {
   });
 
   it('should delegate status filter changes to the service', () => {
-    component.onStatusFilterChange('SENT');
-    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith('SENT');
+    component.onStatusFilterChange(['SENT']);
+    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith(['SENT']);
   });
 
   it('should delegate opening a detail to the service', () => {

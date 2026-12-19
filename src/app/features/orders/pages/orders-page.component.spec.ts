@@ -8,7 +8,10 @@ import type { Observable } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import type { Confirmation } from 'primeng/api';
 import { OrdersPageComponent } from '@features/orders/pages/orders-page.component';
-import { OrdersService } from '@features/orders/services/application/orders.service';
+import {
+  OrdersService,
+  ORDERS_DEFAULT_FILTER_STATUSES,
+} from '@features/orders/services/application/orders.service';
 import { PortalOrderList } from '@features/orders/models';
 import { PortalProduct } from '@features/products/models';
 import { PdfViewerService } from '@core/pdf-viewer';
@@ -67,7 +70,7 @@ describe('OrdersPageComponent', () => {
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
     dateTo: ReturnType<typeof signal<string>>;
-    filterStatus: ReturnType<typeof signal<string | undefined>>;
+    filterStatus: ReturnType<typeof signal<string[]>>;
     totalElements: ReturnType<typeof signal<number>>;
     currentPage: ReturnType<typeof signal<number>>;
     pageSize: ReturnType<typeof signal<number>>;
@@ -103,7 +106,7 @@ describe('OrdersPageComponent', () => {
       searchTerm: signal(''),
       dateFrom: signal(''),
       dateTo: signal(''),
-      filterStatus: signal<string | undefined>(undefined),
+      filterStatus: signal<string[]>([...ORDERS_DEFAULT_FILTER_STATUSES]),
       totalElements: signal(ORDERS.length),
       currentPage: signal(0),
       pageSize: signal(10),
@@ -151,7 +154,7 @@ describe('OrdersPageComponent', () => {
     expect(component.activeFilterCount()).toBe(0);
     serviceMock.searchTerm.set('acme');
     expect(component.activeFilterCount()).toBe(0);
-    serviceMock.filterStatus.set('DRAFT');
+    serviceMock.filterStatus.set(['DRAFT']);
     expect(component.activeFilterCount()).toBe(1);
   });
 
@@ -166,8 +169,8 @@ describe('OrdersPageComponent', () => {
   });
 
   it('should delegate status filter changes to the service', () => {
-    component.onStatusFilterChange('DRAFT');
-    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith('DRAFT');
+    component.onStatusFilterChange(['DRAFT']);
+    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith(['DRAFT']);
   });
 
   it('should delegate opening a detail to the service', () => {

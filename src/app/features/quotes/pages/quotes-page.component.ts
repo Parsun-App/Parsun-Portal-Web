@@ -26,7 +26,10 @@ import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
 import { Subject, finalize, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
-import { QuotesService } from '@features/quotes/services/application/quotes.service';
+import {
+  QuotesService,
+  QUOTES_DEFAULT_FILTER_STATUSES,
+} from '@features/quotes/services/application/quotes.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
 import { environment } from '@env/environment';
@@ -166,7 +169,13 @@ export class QuotesPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus()) count++;
+    const statuses = this.filterStatus();
+    const isDefault =
+      statuses.length === QUOTES_DEFAULT_FILTER_STATUSES.length &&
+      [...statuses]
+        .sort()
+        .every((value, index) => value === [...QUOTES_DEFAULT_FILTER_STATUSES].sort()[index]);
+    if (statuses.length > 0 && !isDefault) count++;
     if (this.dateFrom() || this.dateTo()) count++;
     return count;
   });
@@ -174,7 +183,13 @@ export class QuotesPageComponent implements OnInit {
   readonly hasActiveFilters = computed(
     () =>
       Boolean(this.searchTerm()) ||
-      Boolean(this.filterStatus()) ||
+      (this.filterStatus().length > 0 &&
+        !(
+          this.filterStatus().length === QUOTES_DEFAULT_FILTER_STATUSES.length &&
+          [...this.filterStatus()]
+            .sort()
+            .every((value, index) => value === [...QUOTES_DEFAULT_FILTER_STATUSES].sort()[index])
+        )) ||
       Boolean(this.dateFrom()) ||
       Boolean(this.dateTo()),
   );
@@ -195,13 +210,11 @@ export class QuotesPageComponent implements OnInit {
   });
 
   readonly statusOptions = [
-    { label: 'Borradores', value: '' },
     { label: 'Borrador', value: 'DRAFT' },
     { label: 'Borrador por Cliente', value: 'CUSTOMER_DRAFT' },
     { label: 'Convertido a Pedido', value: 'CONVERTED_TO_ORDER' },
     { label: 'Convertido a Factura', value: 'CONVERTED_TO_INVOICE' },
     { label: 'Cancelado', value: 'CANCELLED' },
-    { label: 'Todos', value: 'ALL' },
   ];
 
   readonly getStatusLabel = getStatusLabel;
@@ -408,7 +421,7 @@ export class QuotesPageComponent implements OnInit {
     this.quotesService.onSearch(value);
   }
 
-  onStatusFilterChange(value: string | null): void {
+  onStatusFilterChange(value: string[] | null): void {
     this.quotesService.onStatusFilterChange(value);
   }
 

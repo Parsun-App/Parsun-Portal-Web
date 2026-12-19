@@ -106,7 +106,7 @@
                   Saldo a favor: {{ pending.balanceAmount | currency: 'USD' : 'symbol' }}
                 </span>
                 <span class="block text-xs text-surface-500">
-                  Dinero: {{ (pending.cashAmount ?? 0) | currency: 'USD' : 'symbol' }}
+                  Dinero: {{ pending.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
                 </span>
               }
             </span>

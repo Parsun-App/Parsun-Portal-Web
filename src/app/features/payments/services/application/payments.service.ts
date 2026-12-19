@@ -8,7 +8,7 @@ import { PAYMENTS_MESSAGES } from '@features/payments/messages/payments.messages
 import type { PagedResponse } from '@shared/models';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const DEFAULT_LIST_STATUS = 'APPLIED';
+export const PAYMENTS_DEFAULT_STATUSES: readonly string[] = ['APPLIED'];
 const EMPTY_PAGE: PagedResponse<PortalPaymentList> = {
   content: [],
   totalElements: 0,
@@ -38,7 +38,7 @@ export class PaymentsService {
   readonly detail = signal<PortalPaymentDetail | null>(null);
   readonly detailDialogVisible = signal(false);
   readonly searchTerm = signal('');
-  readonly filterStatus = signal<string | undefined>(undefined);
+  readonly filterStatus = signal<string[]>([...PAYMENTS_DEFAULT_STATUSES]);
   readonly dateFrom = signal('');
   readonly dateTo = signal('');
 
@@ -93,26 +93,47 @@ export class PaymentsService {
     search?: string;
     dateFrom?: string;
     dateTo?: string;
-    status?: string;
+    statuses?: string[];
   } {
-    const params = this.buildSummaryParams();
-    params.status = this.filterStatus() ?? DEFAULT_LIST_STATUS;
-    return params;
+    return this.buildParams(true);
   }
 
   private buildSummaryParams(): {
     search?: string;
     dateFrom?: string;
     dateTo?: string;
-    status?: string;
+    statuses?: string[];
   } {
-    const params: { search?: string; dateFrom?: string; dateTo?: string; status?: string } = {};
+    return this.buildParams(false);
+  }
+
+  private buildParams(includeDefaultStatus: boolean): {
+    search?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    statuses?: string[];
+  } {
+    const params: {
+      search?: string;
+      dateFrom?: string;
+      dateTo?: string;
+      statuses?: string[];
+    } = {};
     const search = this.searchTerm();
-    const status = this.filterStatus();
+    const statuses = this.filterStatus();
     const from = this.dateFrom();
     const to = this.dateTo();
     if (search) params.search = search;
-    if (status) params.status = status;
+    if (
+      statuses.length > 0 &&
+      (includeDefaultStatus ||
+        statuses.length !== PAYMENTS_DEFAULT_STATUSES.length ||
+        ![...statuses]
+          .sort()
+          .every((value, index) => value === [...PAYMENTS_DEFAULT_STATUSES].sort()[index]))
+    ) {
+      params.statuses = statuses;
+    }
     if (from) params.dateFrom = from;
     if (to) params.dateTo = to;
     return params;
@@ -129,8 +150,8 @@ export class PaymentsService {
     this.scheduleLoad();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    this.filterStatus.set(value ?? undefined);
+  onStatusFilterChange(value: string[] | null): void {
+    this.filterStatus.set(value ?? []);
     this.currentPage.set(0);
     this.load();
   }
@@ -144,7 +165,7 @@ export class PaymentsService {
 
   clearFilters(): void {
     this.searchTerm.set('');
-    this.filterStatus.set(undefined);
+    this.filterStatus.set([...PAYMENTS_DEFAULT_STATUSES]);
     this.dateFrom.set('');
     this.dateTo.set('');
     this.currentPage.set(0);

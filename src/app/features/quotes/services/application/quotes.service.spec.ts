@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test'
 import { TestBed } from '@angular/core/testing';
 import { of, throwError, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { QuotesService } from '@features/quotes/services/application/quotes.service';
+import {
+  QuotesService,
+  QUOTES_DEFAULT_FILTER_STATUSES,
+} from '@features/quotes/services/application/quotes.service';
 import { QuotesApiService } from '@features/quotes/services/api/quotes-api.service';
 import { PortalQuoteList, PortalQuoteDetail } from '@features/quotes/models';
 import { QUOTES_MESSAGES } from '@features/quotes/messages/quotes.messages';
@@ -131,28 +134,36 @@ describe('QuotesService', () => {
     expect(apiMock.list.mock.calls.length).toBe(callsBefore);
     vi.advanceTimersByTime(1);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ search: 'acme' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { search: 'acme', statuses: [...QUOTES_DEFAULT_FILTER_STATUSES] },
+      0,
+      10,
+    );
   });
 
   it('should reload immediately when the status filter changes', () => {
     const service = createService();
     const callsBefore = apiMock.list.mock.calls.length;
-    service.onStatusFilterChange('DRAFT');
-    expect(service.filterStatus()).toBe('DRAFT');
+    service.onStatusFilterChange(['DRAFT']);
+    expect(service.filterStatus()).toEqual(['DRAFT']);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ status: 'DRAFT' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith({ statuses: ['DRAFT'] }, 0, 10);
   });
 
   it('should reset search and status filters and reload', () => {
     const service = createService();
-    service.onStatusFilterChange('DRAFT');
+    service.onStatusFilterChange(['DRAFT']);
     service.searchTerm.set('acme');
     const callsBefore = apiMock.list.mock.calls.length;
     service.clearFilters();
     expect(service.searchTerm()).toBe('');
-    expect(service.filterStatus()).toBeUndefined();
+    expect(service.filterStatus()).toEqual([...QUOTES_DEFAULT_FILTER_STATUSES]);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({}, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { statuses: [...QUOTES_DEFAULT_FILTER_STATUSES] },
+      0,
+      10,
+    );
   });
 
   it('should reload the current page when the page changes', () => {
@@ -160,7 +171,11 @@ describe('QuotesService', () => {
     service.onPageChange(20, 20);
     expect(service.currentPage()).toBe(1);
     expect(service.pageSize()).toBe(20);
-    expect(apiMock.list).toHaveBeenLastCalledWith({}, 1, 20);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { statuses: [...QUOTES_DEFAULT_FILTER_STATUSES] },
+      1,
+      20,
+    );
   });
 
   it('should load the detail and open the dialog when opening a quote', () => {

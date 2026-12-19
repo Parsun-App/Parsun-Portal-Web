@@ -32,13 +32,14 @@
 
   <app-list-filters
     [searchTerm]="searchTerm()"
-    [status]="filterStatus()"
+    [multiStatus]="true"
+    [statuses]="filterStatus()"
     [dateFrom]="dateFromDate()"
     [dateTo]="dateToDate()"
     [activeFilterCount]="activeFilterCount()"
     [statusOptions]="statusOptions"
     (searchChanged)="onSearch($event)"
-    (statusChanged)="onStatusFilterChange($event)"
+    (statusesChanged)="onStatusFilterChange($event)"
     (dateFromChanged)="onDateFromChange($event)"
     (dateToChanged)="onDateToChange($event)"
     (filtersCleared)="clearFilters()"
@@ -88,7 +89,7 @@
                       Saldo a favor: {{ payment.balanceAmount | currency: 'USD' : 'symbol' }}
                     </span>
                     <span class="block text-xs text-surface-500">
-                      Dinero: {{ (payment.cashAmount ?? 0) | currency: 'USD' : 'symbol' }}
+                      Dinero: {{ payment.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
                     </span>
                   }
                 </span>
@@ -204,7 +205,7 @@
                     Saldo a favor: {{ payment.balanceAmount | currency: 'USD' : 'symbol' }}
                   </span>
                   <span class="block text-xs font-normal text-surface-500">
-                    Dinero: {{ (payment.cashAmount ?? 0) | currency: 'USD' : 'symbol' }}
+                    Dinero: {{ payment.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
                   </span>
                 }
               </td>

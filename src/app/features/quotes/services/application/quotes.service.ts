@@ -12,6 +12,7 @@ import { QUOTES_MESSAGES } from '@features/quotes/messages/quotes.messages';
 import type { PagedResponse } from '@shared/models';
 
 const SEARCH_DEBOUNCE_MS = 300;
+export const QUOTES_DEFAULT_FILTER_STATUSES: readonly string[] = ['DRAFT', 'CUSTOMER_DRAFT'];
 const EMPTY_PAGE: PagedResponse<PortalQuoteList> = {
   content: [],
   totalElements: 0,
@@ -44,7 +45,7 @@ export class QuotesService {
   readonly createDialogRequested$ = new Subject<void>();
   readonly created$ = new Subject<void>();
   readonly searchTerm = signal('');
-  readonly filterStatus = signal<string | undefined>(undefined);
+  readonly filterStatus = signal<string[]>([...QUOTES_DEFAULT_FILTER_STATUSES]);
   readonly dateFrom = signal('');
   readonly dateTo = signal('');
 
@@ -94,14 +95,24 @@ export class QuotesService {
     this.load();
   }
 
-  private buildParams(): { search?: string; status?: string; dateFrom?: string; dateTo?: string } {
-    const params: { search?: string; status?: string; dateFrom?: string; dateTo?: string } = {};
+  private buildParams(): {
+    search?: string;
+    statuses?: string[];
+    dateFrom?: string;
+    dateTo?: string;
+  } {
+    const params: {
+      search?: string;
+      statuses?: string[];
+      dateFrom?: string;
+      dateTo?: string;
+    } = {};
     const search = this.searchTerm();
-    const status = this.filterStatus();
+    const statuses = this.filterStatus();
     const from = this.dateFrom();
     const to = this.dateTo();
     if (search) params.search = search;
-    if (status) params.status = status;
+    if (statuses.length > 0) params.statuses = statuses;
     if (from) params.dateFrom = from;
     if (to) params.dateTo = to;
     return params;
@@ -118,8 +129,8 @@ export class QuotesService {
     this.scheduleLoad();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    this.filterStatus.set(value ?? undefined);
+  onStatusFilterChange(value: string[] | null): void {
+    this.filterStatus.set(value ?? []);
     this.currentPage.set(0);
     this.load();
   }
@@ -133,7 +144,7 @@ export class QuotesService {
 
   clearFilters(): void {
     this.searchTerm.set('');
-    this.filterStatus.set(undefined);
+    this.filterStatus.set([...QUOTES_DEFAULT_FILTER_STATUSES]);
     this.dateFrom.set('');
     this.dateTo.set('');
     this.currentPage.set(0);

@@ -25,7 +25,10 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
 import { MessageService } from 'primeng/api';
-import { InvoicesService } from '@features/invoices/services/application/invoices.service';
+import {
+  InvoicesService,
+  INVOICES_DEFAULT_STATUSES,
+} from '@features/invoices/services/application/invoices.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
 import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
 import { environment } from '@env/environment';
@@ -50,6 +53,9 @@ import { InvoiceDetailDialogComponent } from '@features/invoices/components/invo
 import { InvoicePaymentDialogComponent } from '@features/invoices/components/invoice-payment-dialog/invoice-payment-dialog.component';
 
 type StatusSeverity = 'info' | 'success' | 'danger' | 'warn' | 'secondary' | 'contrast';
+
+const sameStatusSet = (left: readonly string[], right: readonly string[]): boolean =>
+  left.length === right.length && [...left].sort().join(',') === [...right].sort().join(',');
 
 @Component({
   selector: 'app-invoices-page',
@@ -181,7 +187,8 @@ export class InvoicesPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus()) count++;
+    const statuses = this.filterStatus();
+    if (statuses.length > 0 && !sameStatusSet(statuses, INVOICES_DEFAULT_STATUSES)) count++;
     if (this.dateFrom() || this.dateTo()) count++;
     return count;
   });
@@ -189,7 +196,8 @@ export class InvoicesPageComponent implements OnInit {
   readonly hasActiveFilters = computed(
     () =>
       Boolean(this.searchTerm()) ||
-      Boolean(this.filterStatus()) ||
+      (this.filterStatus().length > 0 &&
+        !sameStatusSet(this.filterStatus(), INVOICES_DEFAULT_STATUSES)) ||
       Boolean(this.dateFrom()) ||
       Boolean(this.dateTo()),
   );
@@ -382,7 +390,7 @@ export class InvoicesPageComponent implements OnInit {
   onSearch(value: string): void {
     this.invoicesService.onSearch(value);
   }
-  onStatusFilterChange(value: string | null): void {
+  onStatusFilterChange(value: string[] | null): void {
     this.invoicesService.onStatusFilterChange(value);
   }
 

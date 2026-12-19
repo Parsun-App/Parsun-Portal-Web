@@ -37,7 +37,7 @@ export class QuotesApiService {
       search?: string;
       dateFrom?: string;
       dateTo?: string;
-      status?: string;
+      statuses?: string[];
     },
     page: number = 0,
     size: number = 10,
@@ -46,7 +46,7 @@ export class QuotesApiService {
     if (params?.search) httpParams = httpParams.set('search', params.search);
     if (params?.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params?.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
-    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.statuses?.length) httpParams = httpParams.set('status', params.statuses.join(','));
     return this.http.get<PagedResponse<PortalQuoteList>>(this.baseUrl, { params: httpParams });
   }
 
@@ -54,13 +54,13 @@ export class QuotesApiService {
     search?: string;
     dateFrom?: string;
     dateTo?: string;
-    status?: string;
+    statuses?: string[];
   }): Observable<PortalQuoteSummary> {
     let httpParams = new HttpParams();
     if (params?.search) httpParams = httpParams.set('search', params.search);
     if (params?.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params?.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
-    if (params?.status) httpParams = httpParams.set('status', params.status);
+    if (params?.statuses?.length) httpParams = httpParams.set('status', params.statuses.join(','));
     return this.http.get<PortalQuoteSummary>(`${this.baseUrl}/summary`, { params: httpParams });
   }
 

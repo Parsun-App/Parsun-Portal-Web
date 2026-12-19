@@ -6,7 +6,10 @@ import { signal } from '@angular/core';
 import { of, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { InvoicesPageComponent } from '@features/invoices/pages/invoices-page.component';
-import { InvoicesService } from '@features/invoices/services/application/invoices.service';
+import {
+  InvoicesService,
+  INVOICES_DEFAULT_STATUSES,
+} from '@features/invoices/services/application/invoices.service';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
@@ -49,7 +52,7 @@ describe('InvoicesPageComponent', () => {
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
     dateTo: ReturnType<typeof signal<string>>;
-    filterStatus: ReturnType<typeof signal<string | undefined>>;
+    filterStatus: ReturnType<typeof signal<string[]>>;
     currentPage: ReturnType<typeof signal<number>>;
     pageSize: ReturnType<typeof signal<number>>;
     totalElements: ReturnType<typeof signal<number>>;
@@ -71,7 +74,7 @@ describe('InvoicesPageComponent', () => {
       searchTerm: signal(''),
       dateFrom: signal(''),
       dateTo: signal(''),
-      filterStatus: signal<string | undefined>(undefined),
+      filterStatus: signal<string[]>([...INVOICES_DEFAULT_STATUSES]),
       currentPage: signal(0),
       pageSize: signal(10),
       totalElements: signal(INVOICES.length),
@@ -130,7 +133,7 @@ describe('InvoicesPageComponent', () => {
     expect(component.activeFilterCount()).toBe(0);
     serviceMock.searchTerm.set('acme');
     expect(component.activeFilterCount()).toBe(0);
-    serviceMock.filterStatus.set('PAID');
+    serviceMock.filterStatus.set(['PAID']);
     expect(component.activeFilterCount()).toBe(1);
   });
 
@@ -145,8 +148,8 @@ describe('InvoicesPageComponent', () => {
   });
 
   it('should delegate status filter changes to the service', () => {
-    component.onStatusFilterChange('PAID');
-    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith('PAID');
+    component.onStatusFilterChange(['PAID']);
+    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith(['PAID']);
   });
 
   it('should delegate opening a detail to the service', () => {
@@ -155,7 +158,7 @@ describe('InvoicesPageComponent', () => {
   });
 
   it('should use the filtered empty state when filters are active', () => {
-    serviceMock.filterStatus.set('PAID');
+    serviceMock.filterStatus.set(['PAID']);
     expect(component.emptyConfig().title).toBe('Sin resultados');
   });
 

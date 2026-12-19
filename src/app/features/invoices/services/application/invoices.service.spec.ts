@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test'
 import { TestBed } from '@angular/core/testing';
 import { of, throwError, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { InvoicesService } from '@features/invoices/services/application/invoices.service';
+import {
+  InvoicesService,
+  INVOICES_DEFAULT_STATUSES,
+} from '@features/invoices/services/application/invoices.service';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import { PortalInvoiceList, PortalInvoiceDetail } from '@features/invoices/models';
 import { INVOICES_MESSAGES } from '@features/invoices/messages/invoices.messages';
@@ -111,15 +114,19 @@ describe('InvoicesService', () => {
     expect(apiMock.list.mock.calls.length).toBe(callsBefore);
     vi.advanceTimersByTime(1);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ search: 'acme' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { search: 'acme', statuses: [...INVOICES_DEFAULT_STATUSES] },
+      0,
+      10,
+    );
   });
 
   it('should reload immediately when the status filter changes', () => {
     apiMock.list.mockReturnValue(of(PAGE));
     const service = createService();
     const callsBefore = apiMock.list.mock.calls.length;
-    service.onStatusFilterChange('PAID');
-    expect(service.filterStatus()).toBe('PAID');
+    service.onStatusFilterChange(['PAID']);
+    expect(service.filterStatus()).toEqual(['PAID']);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
     expect(apiMock.list).toHaveBeenLastCalledWith({ statuses: ['PAID'] }, 0, 10);
   });
@@ -127,14 +134,18 @@ describe('InvoicesService', () => {
   it('should reset search and status filters and reload', () => {
     apiMock.list.mockReturnValue(of(PAGE));
     const service = createService();
-    service.onStatusFilterChange('PAID');
+    service.onStatusFilterChange(['PAID']);
     service.searchTerm.set('acme');
     const callsBefore = apiMock.list.mock.calls.length;
     service.clearFilters();
     expect(service.searchTerm()).toBe('');
-    expect(service.filterStatus()).toBeUndefined();
+    expect(service.filterStatus()).toEqual([...INVOICES_DEFAULT_STATUSES]);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({}, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { statuses: [...INVOICES_DEFAULT_STATUSES] },
+      0,
+      10,
+    );
   });
 
   it('should load the detail and open the dialog when opening an invoice', () => {
