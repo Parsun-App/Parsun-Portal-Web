@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { PortalInvoiceDetail } from '@features/invoices/models';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -19,6 +19,7 @@ type StatusSeverity = 'info' | 'success' | 'danger' | 'warn' | 'secondary' | 'co
 export class InvoiceDetailDialogComponent {
   readonly visible = model(false);
   readonly detail = input<PortalInvoiceDetail | null>(null);
+  readonly pdfRequested = output<string>();
   readonly getStatusLabel = getStatusLabel;
 
   statusSeverity(status: string): StatusSeverity {

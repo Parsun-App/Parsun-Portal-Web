@@ -12,7 +12,6 @@ import { TableModule, TablePageEvent } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -25,11 +24,15 @@ import { PopoverModule } from 'primeng/popover';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
-import { ConfirmationService } from 'primeng/api';
 import { Subject, finalize, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
-import { QuotesService } from '@features/quotes/services/application/quotes.service';
+import {
+  QuotesService,
+  QUOTES_DEFAULT_FILTER_STATUSES,
+} from '@features/quotes/services/application/quotes.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
+import { environment } from '@env/environment';
 import { PortalQuoteList } from '@features/quotes/models';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { ProductSelectorResult } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
@@ -46,6 +49,7 @@ import {
 import { QuoteDetailDialogComponent } from '@features/quotes/components/quote-detail-dialog/quote-detail-dialog.component';
 import { QuoteFormDialogComponent } from '@features/quotes/components/quote-form-dialog/quote-form-dialog.component';
 import { ProductSelectorDialogComponent } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
+import { CancelReasonDialogComponent } from '@shared/components/cancel-reason-dialog/cancel-reason-dialog.component';
 
 import { QUOTES_MESSAGES } from '@features/quotes/messages/quotes.messages';
 import { clearNotificationFocusFromUrl } from '@shared/utils/notification-focus-url';
@@ -69,7 +73,6 @@ interface FormLine {
     TagModule,
     DialogModule,
     ButtonModule,
-    ConfirmDialogModule,
     TooltipModule,
     IconFieldModule,
     InputIconModule,
@@ -89,8 +92,9 @@ interface FormLine {
     QuoteDetailDialogComponent,
     QuoteFormDialogComponent,
     ProductSelectorDialogComponent,
+    PdfViewerDialogComponent,
+    CancelReasonDialogComponent,
   ],
-  providers: [ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './quotes-page.component.html',
 })
@@ -99,8 +103,8 @@ export class QuotesPageComponent implements OnInit {
   readonly colors = PORTAL_MODULE_COLORS;
   private readonly quotesService = inject(QuotesService);
   private readonly loadingOverlay = inject(LoadingOverlayService);
+  private readonly pdfViewerService = inject(PdfViewerService);
   private readonly productsApi = inject(ProductsApiService);
-  private readonly confirmationService = inject(ConfirmationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -148,6 +152,8 @@ export class QuotesPageComponent implements OnInit {
   readonly lines = signal<FormLine[]>([this.emptyLine()]);
   readonly isEditing = signal(false);
   readonly editingQuoteId = signal<string | null>(null);
+  readonly cancelDialogVisible = signal(false);
+  readonly cancelTargetId = signal<string | null>(null);
 
   readonly draftTotal = computed(() =>
     this.lines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
@@ -163,7 +169,13 @@ export class QuotesPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus()) count++;
+    const statuses = this.filterStatus();
+    const isDefault =
+      statuses.length === QUOTES_DEFAULT_FILTER_STATUSES.length &&
+      [...statuses]
+        .sort()
+        .every((value, index) => value === [...QUOTES_DEFAULT_FILTER_STATUSES].sort()[index]);
+    if (statuses.length > 0 && !isDefault) count++;
     if (this.dateFrom() || this.dateTo()) count++;
     return count;
   });
@@ -171,7 +183,13 @@ export class QuotesPageComponent implements OnInit {
   readonly hasActiveFilters = computed(
     () =>
       Boolean(this.searchTerm()) ||
-      Boolean(this.filterStatus()) ||
+      (this.filterStatus().length > 0 &&
+        !(
+          this.filterStatus().length === QUOTES_DEFAULT_FILTER_STATUSES.length &&
+          [...this.filterStatus()]
+            .sort()
+            .every((value, index) => value === [...QUOTES_DEFAULT_FILTER_STATUSES].sort()[index])
+        )) ||
       Boolean(this.dateFrom()) ||
       Boolean(this.dateTo()),
   );
@@ -192,13 +210,11 @@ export class QuotesPageComponent implements OnInit {
   });
 
   readonly statusOptions = [
-    { label: 'Borradores', value: '' },
     { label: 'Borrador', value: 'DRAFT' },
     { label: 'Borrador por Cliente', value: 'CUSTOMER_DRAFT' },
     { label: 'Convertido a Pedido', value: 'CONVERTED_TO_ORDER' },
     { label: 'Convertido a Factura', value: 'CONVERTED_TO_INVOICE' },
     { label: 'Cancelado', value: 'CANCELLED' },
-    { label: 'Todos', value: 'ALL' },
   ];
 
   readonly getStatusLabel = getStatusLabel;
@@ -405,7 +421,7 @@ export class QuotesPageComponent implements OnInit {
     this.quotesService.onSearch(value);
   }
 
-  onStatusFilterChange(value: string | null): void {
+  onStatusFilterChange(value: string[] | null): void {
     this.quotesService.onStatusFilterChange(value);
   }
 
@@ -413,9 +429,27 @@ export class QuotesPageComponent implements OnInit {
     this.quotesService.openDetail(id);
   }
 
+  openQuotePdf(id: string): void {
+    const detail = this.detail();
+    const number =
+      detail?.id === id
+        ? detail.quoteNumber
+        : this.quotes().find((item) => item.id === id)?.quoteNumber;
+    this.pdfViewerService.open({
+      url: `${environment.apiUrl}/portal/quotes/${id}/pdf`,
+      title: 'Reporte de Presupuesto',
+      fileName: number ? `presupuesto-${number}.pdf` : 'presupuesto.pdf',
+    });
+  }
+
   actionsFor(quote: PortalQuoteList): ListAction[] {
     const actions: ListAction[] = [
       { label: 'Ver detalle', icon: 'pi pi-eye', command: () => this.openDetail(quote.id) },
+      {
+        label: 'Ver reporte de presupuesto',
+        icon: 'pi pi-file-pdf',
+        command: () => this.openQuotePdf(quote.id),
+      },
     ];
     if (this.isDraft(quote.status)) {
       actions.push(
@@ -485,16 +519,17 @@ export class QuotesPageComponent implements OnInit {
   }
 
   cancelQuote(id: string): void {
-    this.confirmationService.confirm({
-      message: '¿Está seguro de cancelar este presupuesto?',
-      header: 'Confirmar Cancelación',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Sí, cancelar',
-      rejectLabel: 'Volver',
-      accept: () => {
-        this.quotesService.cancelQuote(id);
-      },
-    });
+    this.cancelTargetId.set(id);
+    this.cancelDialogVisible.set(true);
+  }
+
+  confirmCancelQuote(reason: string): void {
+    const id = this.cancelTargetId();
+    if (id) {
+      this.quotesService.cancelQuote(id, reason);
+    }
+    this.cancelTargetId.set(null);
+    this.cancelDialogVisible.set(false);
   }
 
   statusSeverity(status: string): StatusSeverity {

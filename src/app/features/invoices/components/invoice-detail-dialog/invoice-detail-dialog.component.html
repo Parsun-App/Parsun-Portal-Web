@@ -136,7 +136,19 @@
   }
 
   <ng-template #footer>
-    <div class="flex w-full justify-end">
+    <div class="flex w-full items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1">
+        @if (detail(); as invoice) {
+          <p-button
+            icon="pi pi-file-pdf"
+            label="Ver reporte de factura"
+            (onClick)="pdfRequested.emit(invoice.id)"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+          />
+        }
+      </div>
       <p-button label="Cerrar" (click)="visible.set(false)" [outlined]="true" />
     </div>
   </ng-template>

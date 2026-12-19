@@ -69,13 +69,14 @@
 
   <app-list-filters
     [searchTerm]="searchTerm()"
-    [status]="filterStatus()"
+    [multiStatus]="true"
+    [statuses]="filterStatus()"
     [dateFrom]="dateFromDate()"
     [dateTo]="dateToDate()"
     [activeFilterCount]="activeFilterCount()"
     [statusOptions]="statusOptions"
     (searchChanged)="onSearch($event)"
-    (statusChanged)="onStatusFilterChange($event)"
+    (statusesChanged)="onStatusFilterChange($event)"
     (dateFromChanged)="onDateFromChange($event)"
     (dateToChanged)="onDateToChange($event)"
     (filtersCleared)="clearFilters()"
@@ -274,7 +275,11 @@
   }
 </div>
 
-<app-invoice-detail-dialog [(visible)]="detailDialogVisible" [detail]="detail()" />
+<app-invoice-detail-dialog
+  [(visible)]="detailDialogVisible"
+  [detail]="detail()"
+  (pdfRequested)="openInvoicePdf($event)"
+/>
 
 <app-invoice-payment-dialog
   [(visible)]="payDialogVisible"
@@ -312,3 +317,5 @@
   (fileSelected)="onPayAllFileSelected($event)"
   (submitted)="submitPayAll()"
 />
+
+<app-pdf-viewer-dialog />

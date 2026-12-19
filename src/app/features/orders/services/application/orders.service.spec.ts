@@ -2,7 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test'
 import { TestBed } from '@angular/core/testing';
 import { of, throwError, Subject } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { OrdersService } from '@features/orders/services/application/orders.service';
+import {
+  OrdersService,
+  ORDERS_DEFAULT_FILTER_STATUSES,
+} from '@features/orders/services/application/orders.service';
 import { OrdersApiService } from '@features/orders/services/api/orders-api.service';
 import { PortalOrderList, PortalOrderDetail } from '@features/orders/models';
 import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
@@ -119,30 +122,38 @@ describe('OrdersService', () => {
     expect(apiMock.list.mock.calls.length).toBe(callsBefore);
     vi.advanceTimersByTime(1);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ search: 'acme' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { search: 'acme', statuses: [...ORDERS_DEFAULT_FILTER_STATUSES] },
+      0,
+      10,
+    );
   });
 
   it('should reload immediately when the status filter changes', () => {
     apiMock.list.mockReturnValue(of(PAGED_ORDERS));
     const service = createService();
     const callsBefore = apiMock.list.mock.calls.length;
-    service.onStatusFilterChange('CONFIRMED');
-    expect(service.filterStatus()).toBe('CONFIRMED');
+    service.onStatusFilterChange(['CONFIRMED']);
+    expect(service.filterStatus()).toEqual(['CONFIRMED']);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ status: 'CONFIRMED' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith({ statuses: ['CONFIRMED'] }, 0, 10);
   });
 
   it('should reset search and status filters and reload', () => {
     apiMock.list.mockReturnValue(of(PAGED_ORDERS));
     const service = createService();
-    service.onStatusFilterChange('CONFIRMED');
+    service.onStatusFilterChange(['CONFIRMED']);
     service.searchTerm.set('acme');
     const callsBefore = apiMock.list.mock.calls.length;
     service.clearFilters();
     expect(service.searchTerm()).toBe('');
-    expect(service.filterStatus()).toBeUndefined();
+    expect(service.filterStatus()).toEqual([...ORDERS_DEFAULT_FILTER_STATUSES]);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({}, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { statuses: [...ORDERS_DEFAULT_FILTER_STATUSES] },
+      0,
+      10,
+    );
   });
 
   it('should load the detail and open the dialog when opening an order', () => {
@@ -186,8 +197,8 @@ describe('OrdersService', () => {
     apiMock.cancel.mockReturnValue(of(void 0));
     const service = createService();
     const listCallsBefore = apiMock.list.mock.calls.length;
-    service.cancelOrder('o1');
-    expect(apiMock.cancel).toHaveBeenCalledWith('o1', 'Cancelado por el cliente');
+    service.cancelOrder('o1', 'Cliente desistió');
+    expect(apiMock.cancel).toHaveBeenCalledWith('o1', 'Cliente desistió');
     expect(messageMock.add).toHaveBeenCalledWith(ORDERS_MESSAGES.cancelSuccess);
     expect(apiMock.list.mock.calls.length).toBe(listCallsBefore + 1);
   });
@@ -196,7 +207,7 @@ describe('OrdersService', () => {
     apiMock.cancel.mockReturnValue(throwError(() => new Error('boom')));
     const service = createService();
     const listCallsBefore = apiMock.list.mock.calls.length;
-    service.cancelOrder('o1');
+    service.cancelOrder('o1', 'Cliente desistió');
     expect(messageMock.add).toHaveBeenCalledWith(ORDERS_MESSAGES.cancelError);
     expect(apiMock.list.mock.calls.length).toBe(listCallsBefore);
   });

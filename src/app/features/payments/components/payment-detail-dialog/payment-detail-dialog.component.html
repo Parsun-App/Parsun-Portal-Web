@@ -58,6 +58,24 @@
             {{ payment.amount | currency: 'USD' : 'symbol' }}
           </p>
         </div>
+        @if ((payment.balanceAmount ?? 0) > 0) {
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wide text-surface-400"
+              >Saldo a favor</span
+            >
+            <p class="mt-1.5 text-sm text-surface-800 dark:text-surface-100">
+              {{ payment.balanceAmount | currency: 'USD' : 'symbol' }}
+            </p>
+          </div>
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wide text-surface-400"
+              >Dinero</span
+            >
+            <p class="mt-1.5 text-sm text-surface-800 dark:text-surface-100">
+              {{ payment.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
+            </p>
+          </div>
+        }
         <div>
           <span class="text-[11px] font-semibold uppercase tracking-wide text-surface-400"
             >Monto Aplicado</span

@@ -5,11 +5,15 @@ import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { Subject, of } from 'rxjs';
 import { QuotesPageComponent } from '@features/quotes/pages/quotes-page.component';
-import { QuotesService } from '@features/quotes/services/application/quotes.service';
+import {
+  QuotesService,
+  QUOTES_DEFAULT_FILTER_STATUSES,
+} from '@features/quotes/services/application/quotes.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { PortalQuoteList } from '@features/quotes/models';
 import { PortalProduct } from '@features/products/models';
 import { QUOTES_MESSAGES } from '@features/quotes/messages/quotes.messages';
+import { PdfViewerService } from '@core/pdf-viewer';
 
 const QUOTES: PortalQuoteList[] = [
   {
@@ -66,7 +70,7 @@ describe('QuotesPageComponent', () => {
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
     dateTo: ReturnType<typeof signal<string>>;
-    filterStatus: ReturnType<typeof signal<string | undefined>>;
+    filterStatus: ReturnType<typeof signal<string[]>>;
     totalElements: ReturnType<typeof signal<number>>;
     currentPage: ReturnType<typeof signal<number>>;
     pageSize: ReturnType<typeof signal<number>>;
@@ -79,6 +83,7 @@ describe('QuotesPageComponent', () => {
     onPageChange: ReturnType<typeof vi.fn>;
     clearFilters: ReturnType<typeof vi.fn>;
     openDetail: ReturnType<typeof vi.fn>;
+    cancelQuote: ReturnType<typeof vi.fn>;
     openCreateDialog: ReturnType<typeof vi.fn>;
     closeCreateDialog: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
@@ -99,7 +104,7 @@ describe('QuotesPageComponent', () => {
       searchTerm: signal(''),
       dateFrom: signal(''),
       dateTo: signal(''),
-      filterStatus: signal<string | undefined>(undefined),
+      filterStatus: signal<string[]>([...QUOTES_DEFAULT_FILTER_STATUSES]),
       totalElements: signal(QUOTES.length),
       currentPage: signal(0),
       pageSize: signal(10),
@@ -112,6 +117,7 @@ describe('QuotesPageComponent', () => {
       onPageChange: vi.fn(),
       clearFilters: vi.fn(),
       openDetail: vi.fn(),
+      cancelQuote: vi.fn(),
       openCreateDialog: vi.fn(),
       closeCreateDialog: vi.fn(),
       create: vi.fn(),
@@ -157,7 +163,7 @@ describe('QuotesPageComponent', () => {
     expect(component.activeFilterCount()).toBe(0);
     serviceMock.searchTerm.set('acme');
     expect(component.activeFilterCount()).toBe(0);
-    serviceMock.filterStatus.set('SENT');
+    serviceMock.filterStatus.set(['SENT']);
     expect(component.activeFilterCount()).toBe(1);
   });
 
@@ -172,8 +178,8 @@ describe('QuotesPageComponent', () => {
   });
 
   it('should delegate status filter changes to the service', () => {
-    component.onStatusFilterChange('SENT');
-    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith('SENT');
+    component.onStatusFilterChange(['SENT']);
+    expect(serviceMock.onStatusFilterChange).toHaveBeenCalledWith(['SENT']);
   });
 
   it('should delegate opening a detail to the service', () => {
@@ -392,5 +398,35 @@ describe('QuotesPageComponent', () => {
     component.submit();
     expect(serviceMock.notify).toHaveBeenCalledWith(QUOTES_MESSAGES.validationError);
     expect(serviceMock.create).not.toHaveBeenCalled();
+  });
+
+  it('should expose the report action right below detail and cancel last', () => {
+    const actions = component.actionsFor(QUOTES[0]);
+    expect(actions.map((item) => item.label)).toEqual([
+      'Ver detalle',
+      'Ver reporte de presupuesto',
+      'Editar',
+      'Cancelar',
+    ]);
+    expect(actions[1].icon).toBe('pi pi-file-pdf');
+  });
+
+  it('should open the quote cancellation dialog and delegate the reason', () => {
+    component.cancelQuote('q1');
+    expect(component.cancelDialogVisible()).toBe(true);
+    component.confirmCancelQuote('Expiró la oferta');
+    expect(serviceMock.cancelQuote).toHaveBeenCalledWith('q1', 'Expiró la oferta');
+    expect(component.cancelDialogVisible()).toBe(false);
+  });
+
+  it('should open the quote PDF report in the PDF viewer', () => {
+    const open = vi.spyOn(TestBed.inject(PdfViewerService), 'open').mockImplementation(() => {});
+    component.openQuotePdf('q1');
+
+    expect(open).toHaveBeenCalledWith({
+      url: '/api/portal/quotes/q1/pdf',
+      title: 'Reporte de Presupuesto',
+      fileName: 'presupuesto-COT-0001.pdf',
+    });
   });
 });

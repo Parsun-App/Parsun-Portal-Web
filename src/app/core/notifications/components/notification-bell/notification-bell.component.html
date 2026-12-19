@@ -18,17 +18,23 @@
 <p-popover
   #panel
   styleClass="mobile-centered-popover"
-  [style]="{ width: 'min(380px, calc(100vw - 2rem))' }"
+  [style]="{ width: 'min(420px, calc(100vw - 2rem))' }"
 >
   <div class="flex flex-col">
     <div class="h-1 bg-[linear-gradient(90deg,#1e40af_0%,#2563eb_60%,#b91c2c_100%)]"></div>
     <div
-      class="flex items-center justify-between px-4 py-3 border-b border-surface-200 dark:border-surface-700"
+      class="flex items-center justify-between gap-2 px-3 py-3 border-b border-surface-200 dark:border-surface-700 sm:px-4"
     >
-      <span class="font-semibold text-sm">Notificaciones</span>
-      <div class="flex gap-1">
+      <span class="font-semibold text-sm whitespace-nowrap shrink-0">Notificaciones</span>
+      <div class="flex items-center gap-1 shrink-0">
         @if (unreadCount() > 0) {
-          <p-button label="Todas leídas" [text]="true" size="small" (onClick)="markAllAsRead()" />
+          <p-button
+            label="Todas leídas"
+            styleClass="whitespace-nowrap shrink-0"
+            [text]="true"
+            size="small"
+            (onClick)="markAllAsRead()"
+          />
         }
         @if (notifications().length > 0) {
           <p-button

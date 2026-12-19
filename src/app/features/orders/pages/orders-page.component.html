@@ -27,13 +27,14 @@
 
   <app-list-filters
     [searchTerm]="searchTerm()"
-    [status]="filterStatus()"
+    [multiStatus]="true"
+    [statuses]="filterStatus()"
     [dateFrom]="dateFromDate()"
     [dateTo]="dateToDate()"
     [activeFilterCount]="activeFilterCount()"
     [statusOptions]="statusOptions"
     (searchChanged)="onSearch($event)"
-    (statusChanged)="onStatusFilterChange($event)"
+    (statusesChanged)="onStatusFilterChange($event)"
     (dateFromChanged)="onDateFromChange($event)"
     (dateToChanged)="onDateToChange($event)"
     (filtersCleared)="clearFilters()"
@@ -184,6 +185,7 @@
   [detail]="detail()"
   (editRequested)="editOrder($event)"
   (cancelRequested)="cancelOrder($event)"
+  (pdfRequested)="openOrderPdf($event)"
   (closed)="clearFocus()"
 />
 
@@ -208,4 +210,11 @@
   (selectionConfirmed)="onProductSelected($event)"
 />
 
-<p-confirmdialog />
+<app-cancel-reason-dialog
+  [(visible)]="cancelDialogVisible"
+  title="Cancelar pedido"
+  message="¿Seguro que deseas cancelar este pedido? Indica el motivo."
+  (confirmed)="confirmCancelOrder($event)"
+/>
+
+<app-pdf-viewer-dialog />

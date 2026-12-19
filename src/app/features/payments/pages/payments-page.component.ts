@@ -26,7 +26,10 @@ import { PopoverModule } from 'primeng/popover';
 import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
 import { MessageService } from 'primeng/api';
-import { PaymentsService } from '@features/payments/services/application/payments.service';
+import {
+  PaymentsService,
+  PAYMENTS_DEFAULT_STATUSES,
+} from '@features/payments/services/application/payments.service';
 import { PortalPaymentList } from '@features/payments/models';
 import {
   PaymentsApiService,
@@ -127,7 +130,13 @@ export class PaymentsPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus()) count++;
+    const statuses = this.filterStatus();
+    const isDefault =
+      statuses.length === PAYMENTS_DEFAULT_STATUSES.length &&
+      [...statuses]
+        .sort()
+        .every((value, index) => value === [...PAYMENTS_DEFAULT_STATUSES].sort()[index]);
+    if (statuses.length > 0 && !isDefault) count++;
     if (this.dateFrom() || this.dateTo()) count++;
     return count;
   });
@@ -135,7 +144,13 @@ export class PaymentsPageComponent implements OnInit {
   readonly hasActiveFilters = computed(
     () =>
       Boolean(this.searchTerm()) ||
-      Boolean(this.filterStatus()) ||
+      (this.filterStatus().length > 0 &&
+        !(
+          this.filterStatus().length === PAYMENTS_DEFAULT_STATUSES.length &&
+          [...this.filterStatus()]
+            .sort()
+            .every((value, index) => value === [...PAYMENTS_DEFAULT_STATUSES].sort()[index])
+        )) ||
       Boolean(this.dateFrom()) ||
       Boolean(this.dateTo()),
   );
@@ -240,7 +255,7 @@ export class PaymentsPageComponent implements OnInit {
     this.paymentsService.onSearch(value);
   }
 
-  onStatusFilterChange(value: string | null): void {
+  onStatusFilterChange(value: string[] | null): void {
     this.paymentsService.onStatusFilterChange(value);
   }
 

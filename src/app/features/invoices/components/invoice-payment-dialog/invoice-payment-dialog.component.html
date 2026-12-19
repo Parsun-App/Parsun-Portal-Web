@@ -97,9 +97,19 @@
         <div class="grid gap-3 text-sm sm:grid-cols-2">
           <div class="flex justify-between sm:flex-col sm:gap-0.5">
             <span class="text-surface-500 dark:text-surface-400">Monto</span>
-            <span class="font-medium text-surface-900 dark:text-surface-100">{{
-              pending.amount | currency: 'USD' : 'symbol'
-            }}</span>
+            <span class="text-right">
+              <span class="block font-medium text-surface-900 dark:text-surface-100">{{
+                pending.amount | currency: 'USD' : 'symbol'
+              }}</span>
+              @if ((pending.balanceAmount ?? 0) > 0) {
+                <span class="block text-xs text-surface-500">
+                  Saldo a favor: {{ pending.balanceAmount | currency: 'USD' : 'symbol' }}
+                </span>
+                <span class="block text-xs text-surface-500">
+                  Dinero: {{ pending.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
+                </span>
+              }
+            </span>
           </div>
           <div class="flex justify-between sm:flex-col sm:gap-0.5">
             <span class="text-surface-500 dark:text-surface-400">Método</span>

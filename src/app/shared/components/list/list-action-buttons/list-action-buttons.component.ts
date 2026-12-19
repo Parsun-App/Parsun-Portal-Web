@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -23,21 +23,22 @@ export class ListActionButtonsComponent {
   readonly actions = input.required<readonly ListAction[]>();
   readonly ariaLabel = input('Abrir acciones del registro');
   readonly inline = input(false);
+  readonly popoverOpen = signal(false);
 
   readonly orderedActions = computed(() => {
-    const priorities = new Map([
-      ['Ver detalle', 0],
-      ['Editar', 1],
-      ['Eliminar', 2],
-      ['Cancelar', 2],
-    ]);
+    const priority = (label: string): number => {
+      if (label === 'Ver detalle') return 0;
+      if (label.startsWith('Ver reporte')) return 1;
+      if (label === 'Editar') return 2;
+      if (label === 'Eliminar' || label === 'Cancelar') return 4;
+      return 3;
+    };
 
     return this.actions()
       .map((action, index) => ({ action, index }))
       .sort(
         (left, right) =>
-          (priorities.get(left.action.label) ?? 3) - (priorities.get(right.action.label) ?? 3) ||
-          left.index - right.index,
+          priority(left.action.label) - priority(right.action.label) || left.index - right.index,
       )
       .map(({ action }) => action);
   });

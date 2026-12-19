@@ -25,8 +25,13 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule } from 'primeng/paginator';
 import type { PaginatorState } from 'primeng/paginator';
 import { MessageService } from 'primeng/api';
-import { InvoicesService } from '@features/invoices/services/application/invoices.service';
+import {
+  InvoicesService,
+  INVOICES_DEFAULT_STATUSES,
+} from '@features/invoices/services/application/invoices.service';
 import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
+import { environment } from '@env/environment';
 import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
 import {
   PaymentsApiService,
@@ -48,6 +53,9 @@ import { InvoiceDetailDialogComponent } from '@features/invoices/components/invo
 import { InvoicePaymentDialogComponent } from '@features/invoices/components/invoice-payment-dialog/invoice-payment-dialog.component';
 
 type StatusSeverity = 'info' | 'success' | 'danger' | 'warn' | 'secondary' | 'contrast';
+
+const sameStatusSet = (left: readonly string[], right: readonly string[]): boolean =>
+  left.length === right.length && [...left].sort().join(',') === [...right].sort().join(',');
 
 @Component({
   selector: 'app-invoices-page',
@@ -78,6 +86,7 @@ type StatusSeverity = 'info' | 'success' | 'danger' | 'warn' | 'secondary' | 'co
     ListActionButtonsComponent,
     MetricCardComponent,
     PageHeaderComponent,
+    PdfViewerDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './invoices-page.component.html',
@@ -88,6 +97,7 @@ export class InvoicesPageComponent implements OnInit {
   private readonly invoicesApi = inject(InvoicesApiService);
   private readonly paymentsApi = inject(PaymentsApiService);
   private readonly loadingOverlay = inject(LoadingOverlayService);
+  private readonly pdfViewerService = inject(PdfViewerService);
   private readonly messageService = inject(MessageService);
 
   readonly loading = this.invoicesService.loading;
@@ -177,7 +187,8 @@ export class InvoicesPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus()) count++;
+    const statuses = this.filterStatus();
+    if (statuses.length > 0 && !sameStatusSet(statuses, INVOICES_DEFAULT_STATUSES)) count++;
     if (this.dateFrom() || this.dateTo()) count++;
     return count;
   });
@@ -185,7 +196,8 @@ export class InvoicesPageComponent implements OnInit {
   readonly hasActiveFilters = computed(
     () =>
       Boolean(this.searchTerm()) ||
-      Boolean(this.filterStatus()) ||
+      (this.filterStatus().length > 0 &&
+        !sameStatusSet(this.filterStatus(), INVOICES_DEFAULT_STATUSES)) ||
       Boolean(this.dateFrom()) ||
       Boolean(this.dateTo()),
   );
@@ -378,7 +390,7 @@ export class InvoicesPageComponent implements OnInit {
   onSearch(value: string): void {
     this.invoicesService.onSearch(value);
   }
-  onStatusFilterChange(value: string | null): void {
+  onStatusFilterChange(value: string[] | null): void {
     this.invoicesService.onStatusFilterChange(value);
   }
 
@@ -408,9 +420,27 @@ export class InvoicesPageComponent implements OnInit {
     this.invoicesService.openDetail(id);
   }
 
+  openInvoicePdf(id: string): void {
+    const detail = this.detail();
+    const number =
+      detail?.id === id
+        ? detail.invoiceNumber
+        : this.invoices().find((item) => item.id === id)?.invoiceNumber;
+    this.pdfViewerService.open({
+      url: `${environment.apiUrl}/portal/invoices/${id}/pdf`,
+      title: 'Reporte de Factura',
+      fileName: number ? `factura-${number}.pdf` : 'factura.pdf',
+    });
+  }
+
   actionsFor(invoice: PortalInvoiceList): ListAction[] {
     const actions: ListAction[] = [
       { label: 'Ver detalle', icon: 'pi pi-eye', command: () => this.openDetail(invoice.id) },
+      {
+        label: 'Ver reporte de factura',
+        icon: 'pi pi-file-pdf',
+        command: () => this.openInvoicePdf(invoice.id),
+      },
     ];
     if (this.isPending(invoice)) {
       actions.push({

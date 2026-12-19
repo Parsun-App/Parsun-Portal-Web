@@ -27,13 +27,14 @@
 
   <app-list-filters
     [searchTerm]="searchTerm()"
-    [status]="filterStatus()"
+    [multiStatus]="true"
+    [statuses]="filterStatus()"
     [dateFrom]="dateFromDate()"
     [dateTo]="dateToDate()"
     [activeFilterCount]="activeFilterCount()"
     [statusOptions]="statusOptions"
     (searchChanged)="onSearch($event)"
-    (statusChanged)="onStatusFilterChange($event)"
+    (statusesChanged)="onStatusFilterChange($event)"
     (dateFromChanged)="onDateFromChange($event)"
     (dateToChanged)="onDateToChange($event)"
     (filtersCleared)="clearFilters()"
@@ -198,10 +199,18 @@
   [detail]="detail()"
   (editRequested)="editQuote($event)"
   (cancelRequested)="cancelQuote($event)"
+  (pdfRequested)="openQuotePdf($event)"
   (closed)="clearFocus()"
 />
 
-<p-confirmdialog />
+<app-cancel-reason-dialog
+  [(visible)]="cancelDialogVisible"
+  title="Cancelar presupuesto"
+  message="¿Seguro que deseas cancelar este presupuesto? Indica el motivo."
+  (confirmed)="confirmCancelQuote($event)"
+/>
+
+<app-pdf-viewer-dialog />
 
 <app-quote-form-dialog
   [(visible)]="createDialogVisible"

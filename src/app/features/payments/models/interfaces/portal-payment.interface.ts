@@ -3,6 +3,8 @@ export interface PortalPaymentList {
   paymentNumber: string;
   customerId: string;
   amount: number;
+  balanceAmount?: number;
+  cashAmount?: number;
   paymentMethodId: string | null;
   referenceNumber: string | null;
   paymentDate: string;
@@ -17,6 +19,8 @@ export interface PortalPaymentDetail {
   id: string;
   paymentNumber: string;
   amount: number;
+  balanceAmount?: number;
+  cashAmount?: number;
   paymentMethodId: string;
   referenceNumber: string | null;
   paymentDate: string;

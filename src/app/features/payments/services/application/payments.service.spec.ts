@@ -108,7 +108,11 @@ describe('PaymentsService', () => {
     expect(apiMock.list.mock.calls.length).toBe(callsBefore);
     vi.advanceTimersByTime(1);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ search: 'PAG-0001', status: 'APPLIED' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith(
+      { search: 'PAG-0001', statuses: ['APPLIED'] },
+      0,
+      10,
+    );
   });
 
   it('should reset the search term and reload', () => {
@@ -118,8 +122,9 @@ describe('PaymentsService', () => {
     const callsBefore = apiMock.list.mock.calls.length;
     service.clearFilters();
     expect(service.searchTerm()).toBe('');
+    expect(service.filterStatus()).toEqual(['APPLIED']);
     expect(apiMock.list.mock.calls.length).toBe(callsBefore + 1);
-    expect(apiMock.list).toHaveBeenLastCalledWith({ status: 'APPLIED' }, 0, 10);
+    expect(apiMock.list).toHaveBeenLastCalledWith({ statuses: ['APPLIED'] }, 0, 10);
   });
 
   it('should load the detail and open the dialog when opening a payment', () => {

@@ -32,13 +32,14 @@
 
   <app-list-filters
     [searchTerm]="searchTerm()"
-    [status]="filterStatus()"
+    [multiStatus]="true"
+    [statuses]="filterStatus()"
     [dateFrom]="dateFromDate()"
     [dateTo]="dateToDate()"
     [activeFilterCount]="activeFilterCount()"
     [statusOptions]="statusOptions"
     (searchChanged)="onSearch($event)"
-    (statusChanged)="onStatusFilterChange($event)"
+    (statusesChanged)="onStatusFilterChange($event)"
     (dateFromChanged)="onDateFromChange($event)"
     (dateToChanged)="onDateToChange($event)"
     (filtersCleared)="clearFilters()"
@@ -78,9 +79,20 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-surface-500 dark:text-surface-400">Monto</span>
-                <span class="text-surface-900 dark:text-surface-100 font-medium tabular-nums">{{
-                  payment.amount | currency: 'USD' : 'symbol'
-                }}</span>
+                <span class="text-right">
+                  <span
+                    class="block text-surface-900 dark:text-surface-100 font-medium tabular-nums"
+                    >{{ payment.amount | currency: 'USD' : 'symbol' }}</span
+                  >
+                  @if ((payment.balanceAmount ?? 0) > 0) {
+                    <span class="block text-xs text-surface-500">
+                      Saldo a favor: {{ payment.balanceAmount | currency: 'USD' : 'symbol' }}
+                    </span>
+                    <span class="block text-xs text-surface-500">
+                      Dinero: {{ payment.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
+                    </span>
+                  }
+                </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-surface-500 dark:text-surface-400">Aplicado</span>
@@ -187,7 +199,15 @@
                 {{ payment.paymentDate | date: 'dd/MM/yy' }}
               </td>
               <td class="px-4 py-3 text-right font-medium tabular-nums">
-                {{ payment.amount | currency: 'USD' : 'symbol' }}
+                <span class="block">{{ payment.amount | currency: 'USD' : 'symbol' }}</span>
+                @if ((payment.balanceAmount ?? 0) > 0) {
+                  <span class="block text-xs font-normal text-surface-500">
+                    Saldo a favor: {{ payment.balanceAmount | currency: 'USD' : 'symbol' }}
+                  </span>
+                  <span class="block text-xs font-normal text-surface-500">
+                    Dinero: {{ payment.cashAmount ?? 0 | currency: 'USD' : 'symbol' }}
+                  </span>
+                }
               </td>
               <td class="px-4 py-3 text-right text-sm tabular-nums">
                 {{ payment.appliedAmount | currency: 'USD' : 'symbol' }}

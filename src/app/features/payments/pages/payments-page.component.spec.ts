@@ -6,7 +6,10 @@ import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { MessageService } from 'primeng/api';
 import { PaymentsPageComponent } from '@features/payments/pages/payments-page.component';
-import { PaymentsService } from '@features/payments/services/application/payments.service';
+import {
+  PaymentsService,
+  PAYMENTS_DEFAULT_STATUSES,
+} from '@features/payments/services/application/payments.service';
 import { PaymentsApiService } from '@features/payments/services/api/payments-api.service';
 import { PortalPaymentList } from '@features/payments/models';
 
@@ -38,7 +41,7 @@ describe('PaymentsPageComponent', () => {
     searchTerm: ReturnType<typeof signal<string>>;
     dateFrom: ReturnType<typeof signal<string>>;
     dateTo: ReturnType<typeof signal<string>>;
-    filterStatus: ReturnType<typeof signal<string | undefined>>;
+    filterStatus: ReturnType<typeof signal<string[]>>;
     totalElements: ReturnType<typeof signal<number>>;
     currentPage: ReturnType<typeof signal<number>>;
     pageSize: ReturnType<typeof signal<number>>;
@@ -65,7 +68,7 @@ describe('PaymentsPageComponent', () => {
       searchTerm: signal(''),
       dateFrom: signal(''),
       dateTo: signal(''),
-      filterStatus: signal<string | undefined>(undefined),
+      filterStatus: signal<string[]>([...PAYMENTS_DEFAULT_STATUSES]),
       totalElements: signal(PAYMENTS.length),
       currentPage: signal(0),
       pageSize: signal(10),

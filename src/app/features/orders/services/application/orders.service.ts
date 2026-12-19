@@ -12,7 +12,11 @@ import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
 import type { PagedResponse } from '@shared/models';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const CANCEL_REASON = 'Cancelado por el cliente';
+export const ORDERS_DEFAULT_FILTER_STATUSES: readonly string[] = [
+  'DRAFT',
+  'CUSTOMER_DRAFT',
+  'CONFIRMED',
+];
 const EMPTY_PAGE: PagedResponse<PortalOrderList> = {
   content: [],
   totalElements: 0,
@@ -45,7 +49,7 @@ export class OrdersService {
   readonly createDialogRequested$ = new Subject<void>();
   readonly created$ = new Subject<void>();
   readonly searchTerm = signal('');
-  readonly filterStatus = signal<string | undefined>(undefined);
+  readonly filterStatus = signal<string[]>([...ORDERS_DEFAULT_FILTER_STATUSES]);
   readonly dateFrom = signal('');
   readonly dateTo = signal('');
 
@@ -95,14 +99,24 @@ export class OrdersService {
     this.load();
   }
 
-  private buildParams(): { search?: string; status?: string; dateFrom?: string; dateTo?: string } {
-    const params: { search?: string; status?: string; dateFrom?: string; dateTo?: string } = {};
+  private buildParams(): {
+    search?: string;
+    statuses?: string[];
+    dateFrom?: string;
+    dateTo?: string;
+  } {
+    const params: {
+      search?: string;
+      statuses?: string[];
+      dateFrom?: string;
+      dateTo?: string;
+    } = {};
     const search = this.searchTerm();
-    const status = this.filterStatus();
+    const statuses = this.filterStatus();
     const from = this.dateFrom();
     const to = this.dateTo();
     if (search) params.search = search;
-    if (status) params.status = status;
+    if (statuses.length > 0) params.statuses = statuses;
     if (from) params.dateFrom = from;
     if (to) params.dateTo = to;
     return params;
@@ -119,8 +133,8 @@ export class OrdersService {
     this.scheduleLoad();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    this.filterStatus.set(value ?? undefined);
+  onStatusFilterChange(value: string[] | null): void {
+    this.filterStatus.set(value ?? []);
     this.currentPage.set(0);
     this.load();
   }
@@ -134,7 +148,7 @@ export class OrdersService {
 
   clearFilters(): void {
     this.searchTerm.set('');
-    this.filterStatus.set(undefined);
+    this.filterStatus.set([...ORDERS_DEFAULT_FILTER_STATUSES]);
     this.dateFrom.set('');
     this.dateTo.set('');
     this.currentPage.set(0);
@@ -241,11 +255,12 @@ export class OrdersService {
       .subscribe();
   }
 
-  cancelOrder(id: string): void {
+  cancelOrder(id: string, reason: string): void {
     this.api
-      .cancel(id, CANCEL_REASON)
+      .cancel(id, reason)
       .pipe(
         tap(() => {
+          this.detailDialogVisible.set(false);
           this.messageService.add(ORDERS_MESSAGES.cancelSuccess);
           this.load();
         }),
