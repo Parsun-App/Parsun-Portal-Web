@@ -47,6 +47,7 @@ async function fulfillApi(route: Route): Promise<void> {
         confirmedOrders: 0,
         pendingInvoices: 0,
         pendingAmount: 0,
+        availableBalance: 0,
         recentActivity: [],
       }),
     });
@@ -62,6 +63,7 @@ async function fulfillApi(route: Route): Promise<void> {
         pendingCount: 0,
         paidThisMonth: 0,
         pendingApprovalAmount: 0,
+        availableBalance: 0,
       }),
     });
     return;

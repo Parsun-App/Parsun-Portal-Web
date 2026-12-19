@@ -90,6 +90,12 @@ describe('ProfilePageComponent', () => {
     expect(text).not.toContain('JURIDICO');
   });
 
+  it('should render the available balance as saldo a favor', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Saldo a Favor');
+    expect(text).not.toContain('Saldo actual');
+  });
+
   it('should render the fallback empty state when the profile is not loaded', () => {
     serviceMock.profile.set(null);
     fixture.detectChanges();

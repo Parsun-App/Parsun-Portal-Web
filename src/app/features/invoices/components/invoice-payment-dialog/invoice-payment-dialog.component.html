@@ -43,6 +43,46 @@
       </p>
     </div>
 
+    @if (availableBalance() > 0) {
+      <div
+        data-testid="balance-payment-block"
+        class="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
+            <i class="pi pi-wallet text-sm" aria-hidden="true"></i>
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wide">Saldo a Favor</p>
+              <p class="text-sm font-medium text-surface-900 dark:text-surface-100">
+                Disponible: {{ availableBalance() | currency: 'USD' : 'symbol' }}
+              </p>
+            </div>
+          </div>
+          <p-toggleswitch
+            [(ngModel)]="useBalance"
+            [ngModelOptions]="{ standalone: true }"
+            inputId="use-balance"
+          />
+        </div>
+        @if (useBalance()) {
+          <div class="grid gap-2 text-sm sm:grid-cols-2">
+            <div class="flex justify-between sm:flex-col sm:gap-0.5">
+              <span class="text-surface-500 dark:text-surface-400">Aplicado del saldo</span>
+              <span class="font-semibold text-emerald-700 tabular-nums dark:text-emerald-300">
+                {{ appliedBalance() | currency: 'USD' : 'symbol' }}
+              </span>
+            </div>
+            <div class="flex justify-between sm:flex-col sm:gap-0.5">
+              <span class="text-surface-500 dark:text-surface-400">Restante a pagar</span>
+              <span class="font-semibold text-surface-900 tabular-nums dark:text-surface-100">
+                {{ remainingAmount() | currency: 'USD' : 'symbol' }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
     @if (pendingPayment(); as pending) {
       <div
         data-testid="pending-payment-block"

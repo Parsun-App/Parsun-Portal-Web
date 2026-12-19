@@ -101,7 +101,13 @@ describe('InvoicesPageComponent', () => {
           provide: InvoicesApiService,
           useValue: {
             getSummary: vi.fn(() =>
-              of({ totalDebt: 0, pendingCount: 0, paidThisMonth: 0, pendingApprovalAmount: 0 }),
+              of({
+                totalDebt: 0,
+                pendingCount: 0,
+                paidThisMonth: 0,
+                pendingApprovalAmount: 0,
+                availableBalance: 0,
+              }),
             ),
           },
         },
@@ -281,6 +287,7 @@ describe('InvoicesPageComponent', () => {
   it('should forward the selected voucher file when paying an invoice', () => {
     const file = new File(['content'], 'voucher.pdf', { type: 'application/pdf' });
     component.payInvoiceId.set('i1');
+    component.payFullAmount.set(120);
     component.payAmount.set(100);
     component.payMethodId.set('m1');
     component.payReference.set('REF-1');
@@ -297,6 +304,7 @@ describe('InvoicesPageComponent', () => {
 
   it('should pass undefined when paying an invoice without a voucher file', () => {
     component.payInvoiceId.set('i1');
+    component.payFullAmount.set(120);
     component.payAmount.set(100);
     component.payMethodId.set('m1');
     component.payReference.set('REF-1');
@@ -346,5 +354,58 @@ describe('InvoicesPageComponent', () => {
   it('should render the page title', () => {
     const h1 = fixture.nativeElement.querySelector('h1');
     expect(h1.textContent.trim()).toBe('Facturas');
+  });
+
+  it('should forward the available balance from the invoice summary', () => {
+    expect(component.availableBalance()).toBe(0);
+  });
+
+  it('should apply the available balance to an invoice payment request', () => {
+    component.availableBalance.set(40);
+    component.payInvoiceId.set('i1');
+    component.payFullAmount.set(100);
+    component.payAmount.set(100);
+    component.payUseBalance.set(true);
+    component.payDate.set(new Date('2026-12-16T00:00:00'));
+    component.payMethodId.set('m1');
+    component.payReference.set('REF-1');
+
+    component.submitPay();
+
+    expect(paymentsApiMock.payInvoice).toHaveBeenCalledWith(
+      'i1',
+      expect.objectContaining({ useBalance: true, balanceAmount: 40, amount: 100 }),
+      undefined,
+    );
+  });
+
+  it('should allow paying an invoice entirely with available balance', () => {
+    component.availableBalance.set(150);
+    component.payFullAmount.set(100);
+    component.payAmount.set(100);
+    component.payUseBalance.set(true);
+    component.payDate.set(new Date('2026-12-16T00:00:00'));
+    component.payMethodId.set(null);
+    component.payReference.set('');
+
+    expect(component.appliedPayBalance()).toBe(100);
+    expect(component.canSubmitPay()).toBe(true);
+  });
+
+  it('should apply the available balance to a debt payment request', () => {
+    component.availableBalance.set(50);
+    component.totalDebt.set(200);
+    component.payAllAmount.set(200);
+    component.payAllUseBalance.set(true);
+    component.payAllDate.set(new Date('2026-12-16T00:00:00'));
+    component.payAllMethodId.set('m1');
+    component.payAllReference.set('REF-1');
+
+    component.submitPayAll();
+
+    expect(paymentsApiMock.payAllDebt).toHaveBeenCalledWith(
+      expect.objectContaining({ useBalance: true, balanceAmount: 50 }),
+      undefined,
+    );
   });
 });

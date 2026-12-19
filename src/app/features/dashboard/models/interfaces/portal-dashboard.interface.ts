@@ -3,6 +3,7 @@ export interface PortalDashboard {
   confirmedOrders: number;
   pendingInvoices: number;
   pendingAmount: number;
+  availableBalance: number;
   recentActivity: PortalRecentActivity[];
   pendingOrders: number;
 }
