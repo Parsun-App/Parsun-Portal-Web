@@ -67,6 +67,45 @@ describe('InvoicePaymentDialogComponent', () => {
 
       expect(fixture.componentInstance.missingRequirements()).toEqual([]);
     });
+
+    it('applies available balance and skips cash requirements when it covers the total', () => {
+      fixture.componentRef.setInput('amount', 120);
+      fixture.componentRef.setInput('availableBalance', 200);
+      fixture.componentRef.setInput('useBalance', true);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.appliedBalance()).toBe(120);
+      expect(fixture.componentInstance.remainingAmount()).toBe(0);
+      expect(fixture.componentInstance.missingRequirements()).toEqual([]);
+    });
+
+    it('keeps method and reference requirements when balance only covers part of the amount', () => {
+      fixture.componentRef.setInput('amount', 120);
+      fixture.componentRef.setInput('availableBalance', 50);
+      fixture.componentRef.setInput('useBalance', true);
+      fixture.componentRef.setInput('paymentDate', null);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.appliedBalance()).toBe(50);
+      expect(fixture.componentInstance.remainingAmount()).toBe(70);
+      expect(fixture.componentInstance.missingRequirements()).toEqual([
+        'Selecciona un método de pago',
+        'Selecciona la fecha de pago',
+        'Indica una referencia o adjunta el comprobante',
+      ]);
+    });
+
+    it('renders the balance block only when there is available balance', () => {
+      fixture.componentRef.setInput('availableBalance', 0);
+      fixture.detectChanges();
+      expect(document.body.querySelector('[data-testid="balance-payment-block"]')).toBeNull();
+
+      fixture.componentRef.setInput('availableBalance', 75);
+      fixture.detectChanges();
+      const block = document.body.querySelector('[data-testid="balance-payment-block"]');
+      expect(block).not.toBeNull();
+      expect(block?.textContent).toContain('$75.00');
+    });
   });
 
   describe('pending payment block', () => {

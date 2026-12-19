@@ -10,6 +10,7 @@ export interface PortalInvoiceSummary {
   pendingCount: number;
   paidThisMonth: number;
   pendingApprovalAmount: number;
+  availableBalance: number;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -21,7 +21,7 @@ export interface PaymentMethod {
 
 export interface PayInvoiceRequest {
   amount: number;
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate?: string;
   useBalance?: boolean;
@@ -29,7 +29,7 @@ export interface PayInvoiceRequest {
 }
 
 export interface PayAllDebtRequest {
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate?: string;
   useBalance?: boolean;
@@ -38,7 +38,7 @@ export interface PayAllDebtRequest {
 
 export interface PayPartialDebtRequest {
   amount: number;
-  paymentMethodId: string;
+  paymentMethodId?: string;
   referenceNumber?: string;
   paymentDate?: string;
   useBalance?: boolean;

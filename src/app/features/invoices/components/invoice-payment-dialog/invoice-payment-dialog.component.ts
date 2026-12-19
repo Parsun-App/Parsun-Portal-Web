@@ -10,6 +10,8 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { calculateAppliedBalance } from '@features/payments/utils/balance';
 
 @Component({
   selector: 'app-invoice-payment-dialog',
@@ -25,6 +27,7 @@ import { SelectModule } from 'primeng/select';
     InputNumberModule,
     InputTextModule,
     SelectModule,
+    ToggleSwitchModule,
   ],
   templateUrl: './invoice-payment-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +38,9 @@ export class InvoicePaymentDialogComponent {
   readonly methodId = model<string | null>(null);
   readonly paymentDate = model<Date | null>(new Date());
   readonly reference = model('');
+  readonly useBalance = model(false);
   readonly fullAmount = input.required<number>();
+  readonly availableBalance = input(0);
   readonly paymentMethods = input.required<PaymentMethod[]>();
   readonly processing = input(false);
   readonly debtPayment = input(false);
@@ -45,6 +50,14 @@ export class InvoicePaymentDialogComponent {
   readonly fileSelected = output<{ files: File[] }>();
   readonly submitted = output<void>();
 
+  readonly appliedBalance = computed(() =>
+    calculateAppliedBalance(this.amount(), this.availableBalance(), this.useBalance()),
+  );
+
+  readonly remainingAmount = computed(() => Math.max(0, this.amount() - this.appliedBalance()));
+
+  readonly needsCashDetails = computed(() => this.amount() <= 0 || this.remainingAmount() > 0);
+
   readonly missingRequirements = computed<string[]>(() => {
     const missing: string[] = [];
     const amount = this.amount();
@@ -53,13 +66,13 @@ export class InvoicePaymentDialogComponent {
     } else if (amount > this.fullAmount()) {
       missing.push('El monto no puede superar el saldo pendiente');
     }
-    if (!this.methodId()) {
+    if (this.needsCashDetails() && !this.methodId()) {
       missing.push('Selecciona un método de pago');
     }
     if (!this.paymentDate()) {
       missing.push('Selecciona la fecha de pago');
     }
-    if (!this.reference().trim() && !this.hasVoucher()) {
+    if (this.needsCashDetails() && !this.reference().trim() && !this.hasVoucher()) {
       missing.push('Indica una referencia o adjunta el comprobante');
     }
     return missing;

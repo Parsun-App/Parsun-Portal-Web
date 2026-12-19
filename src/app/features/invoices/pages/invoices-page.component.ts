@@ -34,6 +34,7 @@ import {
 } from '@features/payments/services/api/payments-api.service';
 import { PortalInvoiceList } from '@features/invoices/models';
 import { PortalPaymentList } from '@features/payments/models';
+import { calculateAppliedBalance } from '@features/payments/utils/balance';
 import { getStatusLabel } from '@shared/utils/status-labels';
 import { PORTAL_MODULE_COLORS } from '@shared/utils/module-colors';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -109,6 +110,7 @@ export class InvoicesPageComponent implements OnInit {
   readonly pendingCount = signal(0);
   readonly paidThisMonth = signal(0);
   readonly pendingApprovalAmount = signal(0);
+  readonly availableBalance = signal(0);
 
   readonly payDialogVisible = signal(false);
   readonly paying = signal(false);
@@ -118,6 +120,7 @@ export class InvoicesPageComponent implements OnInit {
   readonly payMethodId = signal<string | null>(null);
   readonly payDate = signal<Date | null>(new Date());
   readonly payReference = signal('');
+  readonly payUseBalance = signal(false);
   readonly payFile = signal<File | null>(null);
   readonly payPendingPayment = signal<PortalPaymentList | null>(null);
   readonly paymentMethods = signal<PaymentMethod[]>([]);
@@ -128,17 +131,30 @@ export class InvoicesPageComponent implements OnInit {
   readonly payAllMethodId = signal<string | null>(null);
   readonly payAllDate = signal<Date | null>(new Date());
   readonly payAllReference = signal('');
+  readonly payAllUseBalance = signal(false);
   readonly payAllFile = signal<File | null>(null);
   readonly payAllPendingPayment = signal<PortalPaymentList | null>(null);
 
-  readonly canSubmitPayAll = computed(
-    () =>
-      this.payAllAmount() > 0 &&
-      this.payAllAmount() <= this.payableDebt() &&
-      this.payAllMethodId() !== null &&
-      this.payAllDate() !== null &&
-      (this.payAllReference().trim().length > 0 || this.payAllFile() !== null),
+  readonly appliedPayBalance = computed(() =>
+    calculateAppliedBalance(this.payAmount(), this.availableBalance(), this.payUseBalance()),
   );
+
+  readonly appliedPayAllBalance = computed(() =>
+    calculateAppliedBalance(this.payAllAmount(), this.availableBalance(), this.payAllUseBalance()),
+  );
+
+  readonly canSubmitPayAll = computed(() => {
+    const amount = this.payAllAmount();
+    const remaining = Math.max(0, amount - this.appliedPayAllBalance());
+    return (
+      amount > 0 &&
+      amount <= this.payableDebt() &&
+      this.payAllDate() !== null &&
+      (remaining === 0 ||
+        (this.payAllMethodId() !== null &&
+          (this.payAllReference().trim().length > 0 || this.payAllFile() !== null)))
+    );
+  });
 
   readonly payableDebt = computed(() =>
     Math.max(0, this.totalDebt() - this.pendingApprovalAmount()),
@@ -146,12 +162,18 @@ export class InvoicesPageComponent implements OnInit {
 
   readonly isPayPartial = computed(() => this.payAmount() < this.payFullAmount());
 
-  readonly canSubmitPay = computed(
-    () =>
-      this.payAmount() > 0 &&
-      this.payMethodId() !== null &&
-      (this.payReference().trim().length > 0 || this.payFile() !== null),
-  );
+  readonly canSubmitPay = computed(() => {
+    const amount = this.payAmount();
+    const remaining = Math.max(0, amount - this.appliedPayBalance());
+    return (
+      amount > 0 &&
+      amount <= this.payFullAmount() &&
+      this.payDate() !== null &&
+      (remaining === 0 ||
+        (this.payMethodId() !== null &&
+          (this.payReference().trim().length > 0 || this.payFile() !== null)))
+    );
+  });
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
@@ -206,6 +228,7 @@ export class InvoicesPageComponent implements OnInit {
         this.pendingCount.set(s.pendingCount);
         this.paidThisMonth.set(s.paidThisMonth);
         this.pendingApprovalAmount.set(s.pendingApprovalAmount);
+        this.availableBalance.set(s.availableBalance ?? 0);
         this.summaryLoading.set(false);
       },
       error: () => this.summaryLoading.set(false),
@@ -226,6 +249,7 @@ export class InvoicesPageComponent implements OnInit {
     this.payMethodId.set(null);
     this.payDate.set(new Date());
     this.payReference.set('');
+    this.payUseBalance.set(false);
     this.payFile.set(null);
     this.payPendingPayment.set(null);
     this.loadingOverlay.show();
@@ -255,9 +279,11 @@ export class InvoicesPageComponent implements OnInit {
         this.payInvoiceId()!,
         {
           amount: this.payAmount(),
-          paymentMethodId: this.payMethodId()!,
+          paymentMethodId: this.payMethodId() ?? undefined,
           paymentDate: this.formatDate(this.payDate()!),
           referenceNumber: this.payReference().trim() || undefined,
+          useBalance: this.appliedPayBalance() > 0,
+          balanceAmount: this.appliedPayBalance() || undefined,
         },
         this.payFile() ?? undefined,
       )
@@ -289,6 +315,7 @@ export class InvoicesPageComponent implements OnInit {
     this.payAllMethodId.set(null);
     this.payAllDate.set(new Date());
     this.payAllReference.set('');
+    this.payAllUseBalance.set(false);
     this.payAllFile.set(null);
     this.payAllPendingPayment.set(null);
     this.loadingOverlay.show();
@@ -315,9 +342,11 @@ export class InvoicesPageComponent implements OnInit {
     this.payingAll.set(true);
     const useFull = this.payAllAmount() >= this.payableDebt();
     const req = {
-      paymentMethodId: this.payAllMethodId()!,
+      paymentMethodId: this.payAllMethodId() ?? undefined,
       referenceNumber: this.payAllReference().trim() || undefined,
       paymentDate: this.formatDate(this.payAllDate()!),
+      useBalance: this.appliedPayAllBalance() > 0,
+      balanceAmount: this.appliedPayAllBalance() || undefined,
     };
     const file = this.payAllFile() ?? undefined;
     const apiCall = useFull
