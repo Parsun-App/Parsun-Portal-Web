@@ -5,7 +5,7 @@ set -eu
 
 RAILWAY_ENVIRONMENT="${RAILWAY_ENVIRONMENT:-production}"
 
-rm -rf dist/ target/ .git/ node_modules/ 2>/dev/null || true
+rm -rf dist/ target/ .git/ node_modules/ ios/ android/ src-tauri/ 2>/dev/null || true
 echo "Deploying ${RAILWAY_SERVICE} (context: $(du -sh . | cut -f1))"
 
 set -- --service "$RAILWAY_SERVICE" --environment "$RAILWAY_ENVIRONMENT" --ci
