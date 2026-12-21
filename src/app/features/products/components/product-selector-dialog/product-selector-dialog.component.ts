@@ -16,6 +16,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
@@ -43,6 +44,7 @@ interface CategoryOption {
     CurrencyPipe,
     DialogModule,
     FormsModule,
+    InputTextModule,
     PaginatorModule,
     SearchFieldComponent,
     SelectModule,
@@ -170,12 +172,30 @@ export class ProductSelectorDialogComponent {
   }
 
   updateSelectionQuantity(productId: string, value: number | null): void {
-    const quantity = value ?? 1;
+    const requested = value === null || Number.isNaN(Number(value)) ? 1 : Math.trunc(Number(value));
     this.selections.update((list) =>
-      list.map((selection) =>
-        selection.product.id === productId ? { ...selection, quantity } : selection,
-      ),
+      list.map((selection) => {
+        if (selection.product.id !== productId) return selection;
+        const max = Math.max(selection.product.availableStock, 1);
+        return { ...selection, quantity: Math.min(Math.max(requested, 1), max) };
+      }),
     );
+  }
+
+  onQuantityInput(productId: string, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.value.trim() === '') return;
+    this.updateSelectionQuantity(productId, Number(input.value));
+    const quantity = this.selections().find((item) => item.product.id === productId)?.quantity ?? 1;
+    if (input.value !== String(quantity)) {
+      input.value = String(quantity);
+    }
+  }
+
+  onQuantityBlur(productId: string, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const quantity = this.selections().find((item) => item.product.id === productId)?.quantity ?? 1;
+    input.value = String(quantity);
   }
 
   incrementSelection(productId: string): void {
