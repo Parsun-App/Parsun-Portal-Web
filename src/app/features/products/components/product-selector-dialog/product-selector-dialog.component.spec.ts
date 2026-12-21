@@ -138,16 +138,54 @@ describe('ProductSelectorDialogComponent', () => {
     expect(component.selections().map((selection) => selection.product.id)).toEqual(['p1']);
   });
 
-  it('validates the quantity of each selected product', () => {
+  it('clamps the typed quantity to the available stock range', () => {
     component.onShow();
     component.selectProduct(PRODUCTS[0]);
     expect(component.canConfirm()).toBe(true);
 
-    component.updateSelectionQuantity('p1', 13);
-    expect(component.canConfirm()).toBe(false);
+    component.updateSelectionQuantity('p1', 200);
+    expect(component.selections()[0].quantity).toBe(12);
+    expect(component.canConfirm()).toBe(true);
+
+    component.updateSelectionQuantity('p1', 0);
+    expect(component.selections()[0].quantity).toBe(1);
+
+    component.updateSelectionQuantity('p1', null);
+    expect(component.selections()[0].quantity).toBe(1);
 
     component.updateSelectionQuantity('p1', 4);
-    expect(component.canConfirm()).toBe(true);
+    expect(component.selections()[0].quantity).toBe(4);
+  });
+
+  it('renders a numeric input for each selected product quantity', () => {
+    component.onShow();
+    component.selectProduct(PRODUCTS[0]);
+    component.dialogVisible.set(true);
+    fixture.detectChanges();
+
+    const input = document.body.querySelector<HTMLInputElement>(
+      'input[aria-label="Cantidad de Mesa Roble"]',
+    );
+    expect(input).not.toBeNull();
+    expect(input?.type).toBe('number');
+    expect(input?.max).toBe('12');
+  });
+
+  it('clamps the typed DOM value to the available stock', () => {
+    component.onShow();
+    component.selectProduct(PRODUCTS[0]);
+    component.dialogVisible.set(true);
+    fixture.detectChanges();
+
+    const input = document.body.querySelector<HTMLInputElement>(
+      'input[aria-label="Cantidad de Mesa Roble"]',
+    );
+    expect(input).not.toBeNull();
+    input!.value = '200';
+    input!.dispatchEvent(new Event('input'));
+
+    expect(component.selections()[0].quantity).toBe(12);
+    expect(input!.value).toBe('12');
   });
 
   it('removes selected products before confirming', () => {

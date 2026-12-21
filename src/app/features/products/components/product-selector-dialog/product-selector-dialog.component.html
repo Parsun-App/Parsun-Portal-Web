@@ -167,11 +167,17 @@
                   >
                     <i class="pi pi-minus text-[10px]" aria-hidden="true"></i>
                   </button>
-                  <span
-                    class="min-w-8 text-center text-xs font-semibold tabular-nums text-surface-900 dark:text-surface-100"
-                  >
-                    {{ selection.quantity }}
-                  </span>
+                  <input
+                    pInputText
+                    type="number"
+                    class="!h-8 !w-16 !min-w-16 !border-0 !bg-transparent !p-0 text-center text-xs font-semibold tabular-nums text-surface-900 focus:!ring-0 dark:text-surface-100 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    [value]="selection.quantity"
+                    (input)="onQuantityInput(selection.product.id, $event)"
+                    (blur)="onQuantityBlur(selection.product.id, $event)"
+                    [min]="1"
+                    [max]="selection.product.availableStock"
+                    [attr.aria-label]="'Cantidad de ' + selection.product.name"
+                  />
                   <button
                     type="button"
                     class="flex h-8 w-8 items-center justify-center border-0 bg-transparent text-surface-600 transition-colors hover:bg-surface-100 disabled:opacity-40 dark:text-surface-300 dark:hover:bg-surface-700"
