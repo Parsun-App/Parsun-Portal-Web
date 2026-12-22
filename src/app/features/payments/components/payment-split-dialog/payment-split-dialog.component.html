@@ -158,27 +158,9 @@
     }
 
     <div
-      class="grid gap-4 rounded-2xl border border-surface-200 bg-surface-50 p-4 sm:grid-cols-2 dark:border-surface-700 dark:bg-surface-800/50"
+      class="grid grid-cols-1 gap-4 rounded-2xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-800/50"
     >
-      <div>
-        <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
-          >{{ advanceMode() ? 'Monto del anticipo' : 'Monto a pagar' }}
-          <span class="text-red-500">*</span></label
-        >
-        <p-inputnumber
-          [ngModel]="amount()"
-          (ngModelChange)="onAmountChange($event)"
-          [min]="0"
-          [max]="advanceMode() ? 1000000000 : fullAmount()"
-          mode="currency"
-          currency="USD"
-          locale="en-US"
-          class="w-full"
-          inputStyleClass="w-full"
-          [ngModelOptions]="{ standalone: true }"
-        />
-      </div>
-      <div>
+      <div class="col-span-full">
         <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
           >Fecha de pago <span class="text-red-500">*</span></label
         >
@@ -187,12 +169,15 @@
           [ngModel]="paymentDate()"
           (ngModelChange)="paymentDate.set($event)"
           dateFormat="dd/mm/yy"
-          class="w-full"
+          class="block w-full"
+          style="width: 100%"
+          [inputStyle]="{ width: '100%' }"
+          [fluid]="true"
           [appendTo]="'body'"
           [ngModelOptions]="{ standalone: true }"
         />
       </div>
-      <div class="sm:col-span-2">
+      <div class="col-span-full">
         <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
           >Notas</label
         >
@@ -222,8 +207,10 @@
               Formas de pago
             </p>
             <p class="text-xs text-surface-500">
-              Asignado: {{ totalAssigned() | currency: 'USD' : 'symbol' }} · Por asignar:
-              {{ remainingToAssign() | currency: 'USD' : 'symbol' }}
+              Total a pagar:
+              {{
+                (advanceMode() ? totalPayment() : remainingBalance()) | currency: 'USD' : 'symbol'
+              }}
             </p>
           </div>
           <p-button
