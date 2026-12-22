@@ -64,6 +64,7 @@ describe('ProductSelectorDialogComponent', () => {
   let productsApiMock: { list: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    localStorage.clear();
     productsApiMock = { list: vi.fn(() => of(paged(PRODUCTS))) };
     TestBed.configureTestingModule({
       imports: [ProductSelectorDialogComponent],
@@ -212,5 +213,18 @@ describe('ProductSelectorDialogComponent', () => {
       { product: PRODUCTS[2], quantity: 2 },
     ]);
     expect(component.visible()).toBe(false);
+  });
+
+  it('keeps selected search and category filters when the dialog reopens', () => {
+    component.onShow();
+    component.onSearch('mesa');
+    component.onCategoryChange('c1');
+    productsApiMock.list.mockClear();
+
+    component.onShow();
+
+    expect(component.searchTerm()).toBe('mesa');
+    expect(component.selectedCategory()).toBe('c1');
+    expect(productsApiMock.list).toHaveBeenCalledWith('mesa', 'c1', 0, 10);
   });
 });

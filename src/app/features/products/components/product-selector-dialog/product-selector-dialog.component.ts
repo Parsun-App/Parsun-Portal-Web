@@ -39,6 +39,27 @@ export interface ProductSelectorCredit {
   availableCredit: number;
 }
 
+interface StoredSelectorFilters {
+  searchTerm: string;
+  categoryId: string | null;
+}
+
+const SELECTOR_FILTERS_STORAGE_KEY = 'parsun-product-selector-filters';
+
+function readStoredSelectorFilters(): StoredSelectorFilters {
+  try {
+    const raw = localStorage.getItem(SELECTOR_FILTERS_STORAGE_KEY);
+    if (!raw) return { searchTerm: '', categoryId: null };
+    const parsed = JSON.parse(raw) as Partial<StoredSelectorFilters>;
+    return {
+      searchTerm: typeof parsed.searchTerm === 'string' ? parsed.searchTerm : '',
+      categoryId: typeof parsed.categoryId === 'string' ? parsed.categoryId : null,
+    };
+  } catch {
+    return { searchTerm: '', categoryId: null };
+  }
+}
+
 interface CategoryOption {
   label: string;
   value: string | null;
@@ -73,8 +94,9 @@ export class ProductSelectorDialogComponent {
 
   readonly products = signal<PortalProduct[]>([]);
   readonly loading = signal(false);
-  readonly searchTerm = signal('');
-  readonly selectedCategory = signal<string | null>(null);
+  private readonly storedFilters = readStoredSelectorFilters();
+  readonly searchTerm = signal(this.storedFilters.searchTerm);
+  readonly selectedCategory = signal<string | null>(this.storedFilters.categoryId);
   readonly categoryOptions = signal<CategoryOption[]>([
     { label: 'Todas las categorías', value: null },
   ]);
@@ -131,8 +153,6 @@ export class ProductSelectorDialogComponent {
     this.opening = true;
     this.loadingOverlay.show();
     this.selections.set([]);
-    this.searchTerm.set('');
-    this.selectedCategory.set(null);
     this.page.set(0);
 
     const categories$ = this.categoriesLoaded
@@ -141,14 +161,16 @@ export class ProductSelectorDialogComponent {
           tap((response) => this.applyCategories(response)),
           catchError(() => of(null)),
         );
-    const products$ = this.productsApi.list(undefined, undefined, 0, this.pageSize).pipe(
-      tap((response) => this.applyProducts(response)),
-      catchError(() => {
-        this.products.set([]);
-        this.totalElements.set(0);
-        return of(null);
-      }),
-    );
+    const products$ = this.productsApi
+      .list(this.searchTerm() || undefined, this.selectedCategory() || undefined, 0, this.pageSize)
+      .pipe(
+        tap((response) => this.applyProducts(response)),
+        catchError(() => {
+          this.products.set([]);
+          this.totalElements.set(0);
+          return of(null);
+        }),
+      );
 
     forkJoin([categories$, products$]).subscribe(() => {
       this.loadingOverlay.hide();
@@ -165,12 +187,14 @@ export class ProductSelectorDialogComponent {
 
   onSearch(term: string): void {
     this.searchTerm.set(term);
+    this.persistFilters();
     this.page.set(0);
     this.loadProducts();
   }
 
   onCategoryChange(categoryId: string | null): void {
     this.selectedCategory.set(categoryId);
+    this.persistFilters();
     this.page.set(0);
     this.loadProducts();
   }
@@ -276,6 +300,20 @@ export class ProductSelectorDialogComponent {
     return this.isSelected(product.id)
       ? `${base} bg-primary/5 ring-1 ring-inset ring-primary`
       : `${base} bg-transparent`;
+  }
+
+  private persistFilters(): void {
+    try {
+      localStorage.setItem(
+        SELECTOR_FILTERS_STORAGE_KEY,
+        JSON.stringify({
+          searchTerm: this.searchTerm(),
+          categoryId: this.selectedCategory(),
+        }),
+      );
+    } catch {
+      return;
+    }
   }
 
   private applyCategories(response: { content: PortalProduct[] }): void {
