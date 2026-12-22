@@ -41,6 +41,14 @@
         </div>
         <div>
           <span class="text-[11px] font-semibold uppercase tracking-wide text-surface-400"
+            >Tipo</span
+          >
+          <p class="mt-1.5 text-sm text-surface-800 dark:text-surface-100">
+            {{ payment.isAdvance ? 'Anticipo' : 'Pago' }}
+          </p>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-surface-400"
             >Estado</span
           >
           <div class="mt-1.5">

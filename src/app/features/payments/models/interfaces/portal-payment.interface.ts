@@ -23,6 +23,7 @@ export interface PortalPaymentList {
   createdAt: string;
   voucherUrl: string | null;
   targetInvoiceId: string | null;
+  isAdvance?: boolean;
   paymentSplits?: PaymentSplit[];
 }
 
@@ -41,5 +42,6 @@ export interface PortalPaymentDetail {
   createdAt: string;
   voucherUrl: string | null;
   targetInvoiceId: string | null;
+  isAdvance?: boolean;
   paymentSplits?: PaymentSplit[];
 }

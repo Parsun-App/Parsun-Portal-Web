@@ -160,7 +160,7 @@
                     </p>
                   } @else {
                     <p class="mt-1 text-[11px] text-surface-400">
-                      Stock: {{ product.availableStock }}
+                      Disponible: {{ product.availableStock }}
                     </p>
                   }
                 }
@@ -202,11 +202,7 @@
             [class.bg-red-100]="shortfall() > 0.005"
             [class.text-red-700]="shortfall() > 0.005"
           >
-            @if (shortfall() > 0.005) {
-              {{ creditWarningOnly() ? 'Excede crédito disponible' : 'Requiere pago adjunto' }}
-            } @else {
-              {{ creditWarningOnly() ? 'Dentro del crédito' : 'Crédito suficiente' }}
-            }
+            {{ shortfall() > 0.005 ? 'Excede crédito disponible' : 'Dentro del crédito' }}
           </span>
         </div>
         <div class="grid gap-3 text-sm sm:grid-cols-2">
@@ -270,7 +266,8 @@
             <p class="text-xs">
               Faltante: {{ shortfall() | currency: 'USD' : 'symbol' }}.
               @if (!creditWarningOnly()) {
-                Adjunta un pago por al menos el faltante para poder guardar el pedido.
+                Puedes guardar el borrador sin pago o adjuntar un pago por al menos el faltante
+                ahora.
               } @else {
                 Se excede el crédito disponible del cliente.
               }
@@ -359,13 +356,20 @@
         (click)="visible.set(false)"
         styleClass="w-full sm:w-auto"
       />
-      <p-button
-        [label]="editing() ? 'Guardar cambios' : 'Guardar borrador'"
-        [loading]="creating()"
-        [disabled]="!valid()"
-        (click)="submitted.emit()"
-        styleClass="w-full sm:w-auto"
-      />
+      <span
+        class="inline-flex w-full sm:w-auto"
+        [pTooltip]="saveBlockedMessage()"
+        [tooltipDisabled]="valid()"
+        tooltipPosition="top"
+      >
+        <p-button
+          [label]="editing() ? 'Guardar cambios' : 'Guardar borrador'"
+          [loading]="creating()"
+          [disabled]="!valid()"
+          (click)="submitted.emit()"
+          styleClass="w-full"
+        />
+      </span>
     </div>
   </ng-template>
 </p-dialog>
