@@ -56,6 +56,16 @@ describe('NotificationBellComponent', () => {
     component.panel = { hide: panelHideMock } as never;
   });
 
+  it('should sync the unread badge with the loaded unread notifications', () => {
+    component.unreadCount.set(1);
+    api.list.mockReturnValue(of([]));
+
+    component.loadNotifications();
+
+    expect(component.notifications()).toEqual([]);
+    expect(component.unreadCount()).toBe(0);
+  });
+
   it('should mark a notification as read without navigating', () => {
     component.unreadCount.set(1);
     component.notifications.set([notification]);

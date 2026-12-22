@@ -61,9 +61,6 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   togglePanel(event: Event): void {
     this.panel.toggle(event);
     this.cdr.detectChanges();
-    if (this.notifications().length === 0) {
-      this.loadNotifications();
-    }
   }
 
   loadNotifications(): void {
@@ -71,6 +68,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     this.api.list(true).subscribe({
       next: (data) => {
         this.notifications.set(data);
+        this.unreadCount.set(data.length);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),

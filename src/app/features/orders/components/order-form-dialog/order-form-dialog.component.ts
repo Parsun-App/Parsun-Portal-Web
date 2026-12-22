@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
+import { TooltipModule } from 'primeng/tooltip';
 import { buildApiFileUrl } from '@shared/utils/api-file-url';
 import type { PortalCreditStatus } from '@features/orders/services/api/orders-api.service';
 import type { PaymentSplitSubmission } from '@features/payments/components/payment-split-dialog/payment-split-dialog.component';
@@ -30,6 +31,7 @@ export interface QuantityChange {
     FormsModule,
     InputNumberModule,
     TextareaModule,
+    TooltipModule,
   ],
   templateUrl: './order-form-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +70,17 @@ export class OrderFormDialogComponent {
   readonly missingPayment = computed(() => Math.max(0, this.shortfall() - this.attachedTotal()));
 
   readonly paymentCovered = computed(() => this.missingPayment() <= 0.005);
+
+  readonly saveBlockedMessage = computed(() => {
+    const lines = this.lines();
+    if (lines.length === 0) return 'Agrega al menos un producto para guardar';
+    if (lines.some((line) => line.product === null))
+      return 'Selecciona un producto en todas las líneas';
+    if (lines.some((line) => this.isQuantityInvalid(line))) {
+      return 'Revisa las cantidades: deben ser mayores a 0 y no superar el stock disponible';
+    }
+    return '';
+  });
 
   buildPhotoUrl(photo: string | null): string | null {
     return buildApiFileUrl(photo);

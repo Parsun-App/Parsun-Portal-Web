@@ -19,6 +19,7 @@
   #panel
   styleClass="mobile-centered-popover"
   [style]="{ width: 'min(420px, calc(100vw - 2rem))' }"
+  (onShow)="loadNotifications()"
 >
   <div class="flex flex-col">
     <div class="h-1 bg-[linear-gradient(90deg,#1e40af_0%,#2563eb_60%,#b91c2c_100%)]"></div>

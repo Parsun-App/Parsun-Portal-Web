@@ -431,8 +431,7 @@ export class OrdersPageComponent implements OnInit {
           line.product !== null &&
           line.quantity > 0 &&
           line.quantity <= line.product.availableStock,
-      ) &&
-      this.remainingMissingPayment() <= 0.005
+      )
     );
   }
 
