@@ -152,11 +152,14 @@ describe('PaymentSplitDialogComponent', () => {
     fixture.detectChanges();
     component.onUseBalanceChange(true);
     component.onUseBalanceChange(false);
+    const firstKey = component.methodSplits()[0].key;
+    component.updateSplitField(firstKey, { amount: 20, reference: 'REF-1' });
     component.addMethodSplit();
     const keys = component.methodSplits().map((split) => split.key);
     expect(new Set(keys).size).toBe(keys.length);
-    component.updateSplitField(keys[0], { amount: 20, reference: 'REF-1' });
-    expect(component.methodSplits()[1].amount).toBe(0);
-    expect(component.methodSplits()[1].reference).toBe('');
+    component.updateSplitField(keys[1], { amount: 10, reference: 'REF-2' });
+    component.updateSplitField(keys[0], { amount: 30, reference: 'REF-1' });
+    expect(component.methodSplits()[0].amount).toBe(30);
+    expect(component.methodSplits()[1].amount).toBe(10);
   });
 });

@@ -95,7 +95,7 @@
           </div>
         </div>
         <div class="md:hidden divide-y divide-surface-100 dark:divide-surface-800">
-          @for (item of data.recentActivity; track item.number; let i = $index) {
+          @for (item of recentActivity(); track item.number; let i = $index) {
             <div class="px-4 py-3.5">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-2">
@@ -180,7 +180,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-surface-100 dark:divide-surface-800">
-              @for (item of data.recentActivity; track item.number; let i = $index) {
+              @for (item of recentActivity(); track item.number; let i = $index) {
                 <tr class="hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors">
                   <td class="px-4 md:px-6 py-3">
                     <div class="flex items-center gap-2">
@@ -289,6 +289,20 @@
     />
   }
 </div>
+
+<app-payment-split-dialog
+  [(visible)]="payDebtDialogVisible"
+  [fullAmount]="payDebtFullAmount()"
+  [availableBalance]="payDebtAvailableBalance()"
+  [paymentMethods]="payDebtPaymentMethods()"
+  [processing]="payingDebt()"
+  [debtPayment]="true"
+  [pendingPayment]="payDebtPendingPayment()"
+  [advanceMode]="payAdvanceMode()"
+  [title]="payDialogTitle()"
+  [submitLabel]="payDialogSubmitLabel()"
+  (submitted)="onPayDebtSubmitted($event)"
+/>
 
 <app-catalog-filter-dialog
   [(visible)]="catalogFilterVisible"

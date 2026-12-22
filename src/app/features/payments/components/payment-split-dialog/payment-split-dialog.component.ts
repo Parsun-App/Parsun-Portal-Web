@@ -71,6 +71,7 @@ export class PaymentSplitDialogComponent {
   readonly fullAmount = input.required<number>();
   readonly initialAmount = input<number | null>(null);
   readonly fixedAmount = input(false);
+  readonly advanceMode = input(false);
   readonly availableBalance = input(0);
   readonly paymentMethods = input.required<PaymentMethod[]>();
   readonly processing = input(false);
@@ -128,7 +129,7 @@ export class PaymentSplitDialogComponent {
     const amount = this.amount();
     if (!Number.isFinite(total) || total <= 0) {
       missing.push('Indica un monto a pagar mayor a 0');
-    } else if (total > this.fullAmount() + 0.005) {
+    } else if (!this.advanceMode() && total > this.fullAmount() + 0.005) {
       missing.push('El monto no puede superar el saldo pendiente');
     }
     if (!this.paymentDate()) {
@@ -178,7 +179,9 @@ export class PaymentSplitDialogComponent {
       const full = this.fullAmount();
       const initial = this.initialAmount();
       untracked(() => {
-        const total = Math.max(0, initial !== null ? Math.min(initial, full) : full);
+        const total = this.advanceMode()
+          ? Math.max(0, initial ?? 0)
+          : Math.max(0, initial !== null ? Math.min(initial, full) : full);
         this.targetTotal.set(total);
         this.amount.set(total);
         this.paymentDate.set(new Date());
@@ -187,7 +190,7 @@ export class PaymentSplitDialogComponent {
         this.balanceAmount.set(0);
         this.nextKey.set(2);
         this.methodSplits.set(
-          total > 0
+          total > 0 || this.advanceMode()
             ? [{ key: 1, paymentMethodId: null, amount: 0, reference: '', file: null }]
             : [],
         );
@@ -196,25 +199,40 @@ export class PaymentSplitDialogComponent {
   }
 
   private syncSingleMethodSplit(cashAmount: number): void {
-    if (cashAmount <= 0.005) {
+    const cash = Math.max(0, Math.round(cashAmount * 100) / 100);
+    if (cash <= 0.005) {
       this.methodSplits.set([]);
       return;
     }
-    if (this.methodSplits().length > 0) return;
-    const key = this.nextKey();
-    this.nextKey.set(key + 1);
-    this.methodSplits.set([
-      {
-        key,
-        paymentMethodId: null,
-        amount: 0,
-        reference: '',
-        file: null,
-      },
-    ]);
+    const existing = this.methodSplits();
+    if (existing.length === 0) {
+      const key = this.nextKey();
+      this.nextKey.set(key + 1);
+      this.methodSplits.set([
+        {
+          key,
+          paymentMethodId: null,
+          amount: cash,
+          reference: '',
+          file: null,
+        },
+      ]);
+      return;
+    }
+    if (existing.length === 1) {
+      this.methodSplits.set([{ ...existing[0], amount: cash }]);
+    }
   }
 
   protected onAmountChange(value: number | null): void {
+    if (this.advanceMode()) {
+      const cash = Math.max(0, value ?? 0);
+      this.amount.set(cash);
+      this.targetTotal.set(cash);
+      this.syncSingleMethodSplit(cash);
+      this.clampSplitsToTotal();
+      return;
+    }
     const maxCash = Math.max(0, this.fullAmount() - (this.useBalance() ? this.balanceAmount() : 0));
     const cash = Math.min(Math.max(value ?? 0, 0), maxCash);
     this.amount.set(cash);

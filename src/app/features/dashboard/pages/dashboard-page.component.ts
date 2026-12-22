@@ -17,13 +17,34 @@ import { QuotesService } from '@features/quotes/services/application/quotes.serv
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
 import { ProductsService } from '@features/products/services/application/products.service';
+import { InvoicesApiService } from '@features/invoices/services/api/invoices-api.service';
+import {
+  PaymentMethod,
+  PaymentsApiService,
+} from '@features/payments/services/api/payments-api.service';
+import {
+  PaymentSplitDialogComponent,
+  PaymentSplitSubmission,
+} from '@features/payments/components/payment-split-dialog/payment-split-dialog.component';
+import { PortalPaymentList } from '@features/payments/models';
+import { LoadingOverlayService } from '@core/loading/loading-overlay.service';
+import { MessageService } from 'primeng/api';
 import {
   CatalogCategoryOption,
   CatalogFilterDialogComponent,
 } from '@features/products/components/catalog-filter-dialog/catalog-filter-dialog.component';
 import { QuotesPageComponent } from '@features/quotes/pages/quotes-page.component';
 import { OrdersPageComponent } from '@features/orders/pages/orders-page.component';
-import { merge, Subject, takeUntil } from 'rxjs';
+import {
+  catchError,
+  finalize,
+  forkJoin,
+  merge,
+  type Observable,
+  of,
+  Subject,
+  takeUntil,
+} from 'rxjs';
 import { PortalDashboard } from '@features/dashboard/models';
 import { getStatusLabel } from '@shared/utils/status-labels';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -67,6 +88,7 @@ interface QuickAction {
     QuotesPageComponent,
     OrdersPageComponent,
     CatalogFilterDialogComponent,
+    PaymentSplitDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard-page.component.html',
@@ -80,6 +102,10 @@ export class DashboardPageComponent implements OnInit {
   private readonly productsApi = inject(ProductsApiService);
   private readonly productsService = inject(ProductsService);
   private readonly fileDownload = inject(FileDownloadService);
+  private readonly invoicesApi = inject(InvoicesApiService);
+  private readonly paymentsApi = inject(PaymentsApiService);
+  private readonly loadingOverlay = inject(LoadingOverlayService);
+  private readonly messageService = inject(MessageService, { optional: true });
 
   ngOnInit(): void {
     this.dashboardService.load();
@@ -94,8 +120,22 @@ export class DashboardPageComponent implements OnInit {
   readonly loading = this.dashboardService.loading;
   readonly dashboard = this.dashboardService.dashboard;
   readonly credit = computed(() => this.ordersService.credit?.() ?? null);
+  readonly recentActivity = computed(() => (this.dashboard()?.recentActivity ?? []).slice(0, 7));
   readonly downloadingCatalog = signal(false);
   readonly catalogFilterVisible = signal(false);
+  readonly payDebtDialogVisible = signal(false);
+  readonly payingDebt = signal(false);
+  readonly payDebtFullAmount = signal(0);
+  readonly payDebtAvailableBalance = signal(0);
+  readonly payDebtPaymentMethods = signal<PaymentMethod[]>([]);
+  readonly payDebtPendingPayment = signal<PortalPaymentList | null>(null);
+  readonly payAdvanceMode = signal(false);
+  readonly payDialogTitle = computed(() =>
+    this.payAdvanceMode() ? 'Generar anticipo' : 'Pagar deuda total',
+  );
+  readonly payDialogSubmitLabel = computed(() =>
+    this.payAdvanceMode() ? 'Generar anticipo' : 'Registrar pago',
+  );
   readonly catalogCategories = computed<CatalogCategoryOption[]>(() =>
     this.productsService
       .categoryOptions()
@@ -145,12 +185,100 @@ export class DashboardPageComponent implements OnInit {
       icon: 'pi pi-credit-card',
       bg: PORTAL_MODULE_COLORS.payments.background,
       color: PORTAL_MODULE_COLORS.payments.icon,
-      link: '/payments',
+      action: () => this.openPayDebtDialog(),
+    },
+    {
+      label: 'Generar Anticipo',
+      desc: 'Crear saldo a favor',
+      icon: 'pi pi-wallet',
+      bg: PORTAL_MODULE_COLORS.payments.background,
+      color: PORTAL_MODULE_COLORS.payments.icon,
+      action: () => this.openAdvanceDialog(),
     },
   ];
 
   constructor() {
     this.dashboardService.load();
+  }
+
+  openPayDebtDialog(): void {
+    this.payAdvanceMode.set(false);
+    this.loadingOverlay.show();
+    forkJoin({
+      summary: this.invoicesApi.getSummary().pipe(catchError(() => of(null))),
+      methods: this.paymentsApi.getPaymentMethods().pipe(catchError(() => of([]))),
+      pending: this.paymentsApi.checkPendingPayment().pipe(catchError(() => of([]))),
+    })
+      .pipe(finalize(() => this.loadingOverlay.hide()))
+      .subscribe(({ summary, methods, pending }) => {
+        const totalDebt = summary?.totalDebt ?? 0;
+        const pendingApproval = summary?.pendingApprovalAmount ?? 0;
+        this.payDebtFullAmount.set(Math.max(0, totalDebt - pendingApproval));
+        this.payDebtAvailableBalance.set(summary?.availableBalance ?? 0);
+        this.payDebtPaymentMethods.set(methods);
+        this.payDebtPendingPayment.set(pending[0] ?? null);
+        this.payDebtDialogVisible.set(true);
+      });
+  }
+
+  openAdvanceDialog(): void {
+    this.payAdvanceMode.set(true);
+    this.payDebtFullAmount.set(0);
+    this.payDebtAvailableBalance.set(0);
+    this.payDebtPendingPayment.set(null);
+    this.loadingOverlay.show();
+    this.paymentsApi
+      .getPaymentMethods()
+      .pipe(
+        catchError(() => of([])),
+        finalize(() => this.loadingOverlay.hide()),
+      )
+      .subscribe((methods) => {
+        this.payDebtPaymentMethods.set(methods);
+        this.payDebtDialogVisible.set(true);
+      });
+  }
+
+  onPayDebtSubmitted(submission: PaymentSplitSubmission): void {
+    this.payingDebt.set(true);
+    const useFull = submission.amount >= this.payDebtFullAmount() - 0.005;
+    const base = {
+      paymentDate: submission.paymentDate,
+      paymentSplits: submission.paymentSplits,
+      useBalance: submission.useBalance,
+      balanceAmount: submission.balanceAmount || undefined,
+      paymentMethodId: submission.paymentMethodId,
+      referenceNumber: submission.referenceNumber,
+    };
+    const files = submission.files.length ? submission.files : undefined;
+    const request$: Observable<unknown> = this.payAdvanceMode()
+      ? this.paymentsApi.payAdvance({ ...base, amount: submission.amount }, files)
+      : useFull
+        ? this.paymentsApi.payAllDebt(base, files)
+        : this.paymentsApi.payPartialDebt({ ...base, amount: submission.amount }, files);
+    request$.subscribe({
+      next: () => {
+        this.payingDebt.set(false);
+        this.payDebtDialogVisible.set(false);
+        this.messageService?.add({
+          severity: 'success',
+          summary: this.payAdvanceMode() ? 'Anticipo registrado' : 'Pago realizado',
+          detail: this.payAdvanceMode()
+            ? 'El anticipo se registró correctamente.'
+            : 'El pago se registró correctamente.',
+        });
+        this.dashboardService.load();
+        this.ordersService.loadCredit?.();
+      },
+      error: () => {
+        this.payingDebt.set(false);
+        this.messageService?.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo procesar el pago.',
+        });
+      },
+    });
   }
 
   openCatalogDialog(): void {
@@ -195,14 +323,23 @@ export class DashboardPageComponent implements OnInit {
   private creditCard(): StatCard {
     const credit = this.credit();
     const available = credit?.availableCredit ?? 0;
-    const exceeded =
-      credit !== null &&
-      credit !== undefined &&
-      credit.currentDebt + credit.pendingOrdersAmount >
-        credit.creditLimit + credit.balanceInFavor + 0.005;
+    const exceededAmount = credit
+      ? Math.max(
+          0,
+          Number(
+            (
+              credit.currentDebt +
+              credit.pendingOrdersAmount -
+              credit.creditLimit -
+              credit.balanceInFavor
+            ).toFixed(2),
+          ),
+        )
+      : 0;
+    const exceeded = exceededAmount > 0.005;
     return {
       label: exceeded ? 'Crédito Excedido' : 'Crédito Disponible',
-      value: available,
+      value: exceeded ? exceededAmount : available,
       icon: 'pi pi-credit-card',
       route: '/orders',
       gradient: exceeded

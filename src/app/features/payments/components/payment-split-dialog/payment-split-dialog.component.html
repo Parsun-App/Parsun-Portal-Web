@@ -36,10 +36,12 @@
         aria-hidden="true"
       ></i>
       <p class="relative text-[11px] font-semibold uppercase tracking-wide text-white/70">
-        {{ debtPayment() ? 'Deuda a pagar' : 'Saldo pendiente' }}
+        {{
+          advanceMode() ? 'Monto del anticipo' : debtPayment() ? 'Deuda a pagar' : 'Saldo pendiente'
+        }}
       </p>
       <p class="relative mt-1 text-3xl font-bold">
-        {{ remainingBalance() | currency: 'USD' : 'symbol' }}
+        {{ (advanceMode() ? totalPayment() : remainingBalance()) | currency: 'USD' : 'symbol' }}
       </p>
       @if (useBalance() && balanceAmount() > 0) {
         <p class="relative mt-1 text-xs text-white/70">
@@ -49,7 +51,7 @@
       }
     </div>
 
-    @if (availableBalance() > 0) {
+    @if (availableBalance() > 0 && !advanceMode()) {
       <div
         data-testid="balance-payment-block"
         class="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40"
@@ -156,8 +158,26 @@
     }
 
     <div
-      class="grid gap-4 rounded-2xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-800/50"
+      class="grid gap-4 rounded-2xl border border-surface-200 bg-surface-50 p-4 sm:grid-cols-2 dark:border-surface-700 dark:bg-surface-800/50"
     >
+      <div>
+        <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
+          >{{ advanceMode() ? 'Monto del anticipo' : 'Monto a pagar' }}
+          <span class="text-red-500">*</span></label
+        >
+        <p-inputnumber
+          [ngModel]="amount()"
+          (ngModelChange)="onAmountChange($event)"
+          [min]="0"
+          [max]="advanceMode() ? 1000000000 : fullAmount()"
+          mode="currency"
+          currency="USD"
+          locale="en-US"
+          class="w-full"
+          inputStyleClass="w-full"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
       <div>
         <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
           >Fecha de pago <span class="text-red-500">*</span></label
@@ -172,7 +192,7 @@
           [ngModelOptions]="{ standalone: true }"
         />
       </div>
-      <div>
+      <div class="sm:col-span-2">
         <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-surface-400"
           >Notas</label
         >

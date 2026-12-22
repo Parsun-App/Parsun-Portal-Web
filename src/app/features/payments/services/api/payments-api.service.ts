@@ -55,6 +55,14 @@ export interface PayPartialDebtRequest {
   paymentSplits?: PaymentSplitRequest[];
 }
 
+export interface AdvancePaymentRequest {
+  amount: number;
+  paymentMethodId?: string;
+  referenceNumber?: string;
+  paymentDate?: string;
+  paymentSplits?: PaymentSplitRequest[];
+}
+
 export interface OrderPaymentRequest {
   amount: number;
   paymentMethodId?: string;
@@ -133,6 +141,16 @@ export class PaymentsApiService {
     );
   }
 
+  payAdvance(
+    request: AdvancePaymentRequest,
+    files?: File | File[],
+  ): Observable<PortalPaymentDetail> {
+    return this.http.post<PortalPaymentDetail>(
+      `${this.portalBaseUrl}/payments/advance`,
+      this.buildPaymentFormData(request, files),
+    );
+  }
+
   payOrder(
     orderId: string,
     request: OrderPaymentRequest,
@@ -161,7 +179,12 @@ export class PaymentsApiService {
   }
 
   private buildPaymentFormData(
-    request: PayInvoiceRequest | PayAllDebtRequest | PayPartialDebtRequest | OrderPaymentRequest,
+    request:
+      | PayInvoiceRequest
+      | PayAllDebtRequest
+      | PayPartialDebtRequest
+      | AdvancePaymentRequest
+      | OrderPaymentRequest,
     files?: File | File[],
   ): FormData {
     const formData = new FormData();
