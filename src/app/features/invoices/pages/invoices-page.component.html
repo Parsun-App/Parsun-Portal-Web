@@ -281,41 +281,27 @@
   (pdfRequested)="openInvoicePdf($event)"
 />
 
-<app-invoice-payment-dialog
+<app-payment-split-dialog
   [(visible)]="payDialogVisible"
-  [(amount)]="payAmount"
-  [(methodId)]="payMethodId"
-  [(paymentDate)]="payDate"
-  [(reference)]="payReference"
-  [(useBalance)]="payUseBalance"
   [fullAmount]="payFullAmount()"
   [availableBalance]="availableBalance()"
   [paymentMethods]="paymentMethods()"
   [processing]="paying()"
-  [valid]="canSubmitPay()"
   [pendingPayment]="payPendingPayment()"
-  [hasVoucher]="payFile() !== null"
-  (fileSelected)="onPayFileSelected($event)"
-  (submitted)="submitPay()"
+  title="Pagar factura"
+  (submitted)="onPaySubmitted($event)"
 />
 
-<app-invoice-payment-dialog
+<app-payment-split-dialog
   [(visible)]="payAllDialogVisible"
-  [(amount)]="payAllAmount"
-  [(methodId)]="payAllMethodId"
-  [(paymentDate)]="payAllDate"
-  [(reference)]="payAllReference"
-  [(useBalance)]="payAllUseBalance"
   [fullAmount]="payableDebt()"
   [availableBalance]="availableBalance()"
   [paymentMethods]="paymentMethods()"
   [processing]="payingAll()"
-  [valid]="canSubmitPayAll()"
   [debtPayment]="true"
   [pendingPayment]="payAllPendingPayment()"
-  [hasVoucher]="payAllFile() !== null"
-  (fileSelected)="onPayAllFileSelected($event)"
-  (submitted)="submitPayAll()"
+  title="Pagar deuda total"
+  (submitted)="onPayAllSubmitted($event)"
 />
 
 <app-pdf-viewer-dialog />

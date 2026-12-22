@@ -50,6 +50,21 @@ export const ORDERS_MESSAGES = {
     summary: 'Aviso',
     detail: 'Este producto ya fue agregado',
   },
+  paymentSuccess: {
+    severity: 'success' as const,
+    summary: 'Éxito',
+    detail: 'Pago adjunto registrado correctamente',
+  },
+  paymentError: {
+    severity: 'error' as const,
+    summary: 'Error',
+    detail: 'No se pudo registrar el pago adjunto al pedido',
+  },
+  creditInsufficientError: {
+    severity: 'error' as const,
+    summary: 'Crédito insuficiente',
+    detail: 'El pedido requiere un pago adjunto para cubrir el faltante de crédito',
+  },
   validationError: {
     severity: 'warn' as const,
     summary: 'Aviso',

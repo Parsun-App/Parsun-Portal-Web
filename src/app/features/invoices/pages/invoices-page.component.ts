@@ -50,7 +50,11 @@ import {
   type ListAction,
 } from '@shared/components/list';
 import { InvoiceDetailDialogComponent } from '@features/invoices/components/invoice-detail-dialog/invoice-detail-dialog.component';
-import { InvoicePaymentDialogComponent } from '@features/invoices/components/invoice-payment-dialog/invoice-payment-dialog.component';
+import {
+  PaymentSplitDialogComponent,
+  PaymentSplitSubmission,
+} from '@features/payments/components/payment-split-dialog/payment-split-dialog.component';
+import type { PaymentSplitRequest } from '@features/payments/services/api/payments-api.service';
 
 type StatusSeverity = 'info' | 'success' | 'danger' | 'warn' | 'secondary' | 'contrast';
 
@@ -81,7 +85,7 @@ const sameStatusSet = (left: readonly string[], right: readonly string[]): boole
     PaginatorModule,
     EmptyStateComponent,
     InvoiceDetailDialogComponent,
-    InvoicePaymentDialogComponent,
+    PaymentSplitDialogComponent,
     ListFiltersComponent,
     ListActionButtonsComponent,
     MetricCardComponent,
@@ -133,6 +137,8 @@ export class InvoicesPageComponent implements OnInit {
   readonly payUseBalance = signal(false);
   readonly payFile = signal<File | null>(null);
   readonly payPendingPayment = signal<PortalPaymentList | null>(null);
+  readonly paySplits = signal<PaymentSplitRequest[]>([]);
+  readonly payFiles = signal<File[]>([]);
   readonly paymentMethods = signal<PaymentMethod[]>([]);
 
   readonly payAllDialogVisible = signal(false);
@@ -144,6 +150,8 @@ export class InvoicesPageComponent implements OnInit {
   readonly payAllUseBalance = signal(false);
   readonly payAllFile = signal<File | null>(null);
   readonly payAllPendingPayment = signal<PortalPaymentList | null>(null);
+  readonly payAllSplits = signal<PaymentSplitRequest[]>([]);
+  readonly payAllFiles = signal<File[]>([]);
 
   readonly appliedPayBalance = computed(() =>
     calculateAppliedBalance(this.payAmount(), this.availableBalance(), this.payUseBalance()),
@@ -264,6 +272,8 @@ export class InvoicesPageComponent implements OnInit {
     this.payUseBalance.set(false);
     this.payFile.set(null);
     this.payPendingPayment.set(null);
+    this.paySplits.set([]);
+    this.payFiles.set([]);
     this.loadingOverlay.show();
     this.paymentsApi.checkPendingPayment(invoice.id).subscribe({
       next: (payments) => {
@@ -283,43 +293,63 @@ export class InvoicesPageComponent implements OnInit {
     this.payFile.set(event.files[0] ?? null);
   }
 
+  onPaySubmitted(submission: PaymentSplitSubmission): void {
+    this.payAmount.set(submission.amount);
+    this.payDate.set(new Date(submission.paymentDate + 'T00:00:00'));
+    this.payMethodId.set(submission.paymentMethodId ?? null);
+    this.payReference.set(submission.referenceNumber ?? '');
+    this.payUseBalance.set(submission.useBalance);
+    this.paySplits.set(submission.paymentSplits);
+    this.payFiles.set(submission.files);
+    this.submitPay();
+  }
+
   submitPay(): void {
     if (!this.canSubmitPay() || !this.payInvoiceId()) return;
     this.paying.set(true);
-    this.paymentsApi
-      .payInvoice(
-        this.payInvoiceId()!,
-        {
+    const hasSplits = this.paySplits().length > 0;
+    const request = hasSplits
+      ? {
+          amount: this.payAmount(),
+          paymentDate: this.formatDate(this.payDate()!),
+          paymentSplits: this.paySplits(),
+          useBalance: this.payUseBalance(),
+          balanceAmount: this.appliedPayBalance() || undefined,
+        }
+      : {
           amount: this.payAmount(),
           paymentMethodId: this.payMethodId() ?? undefined,
           paymentDate: this.formatDate(this.payDate()!),
           referenceNumber: this.payReference().trim() || undefined,
           useBalance: this.appliedPayBalance() > 0,
           balanceAmount: this.appliedPayBalance() || undefined,
-        },
-        this.payFile() ?? undefined,
-      )
-      .subscribe({
-        next: () => {
-          this.paying.set(false);
-          this.payDialogVisible.set(false);
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Pago realizado',
-            detail: 'La factura se pagó correctamente.',
-          });
-          this.invoicesService.load();
-          this.loadSummary();
-        },
-        error: () => {
-          this.paying.set(false);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'No se pudo procesar el pago.',
-          });
-        },
-      });
+        };
+    const files = hasSplits
+      ? this.payFiles().length
+        ? this.payFiles()
+        : undefined
+      : (this.payFile() ?? undefined);
+    this.paymentsApi.payInvoice(this.payInvoiceId()!, request, files).subscribe({
+      next: () => {
+        this.paying.set(false);
+        this.payDialogVisible.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Pago realizado',
+          detail: 'La factura se pagó correctamente.',
+        });
+        this.invoicesService.load();
+        this.loadSummary();
+      },
+      error: () => {
+        this.paying.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo procesar el pago.',
+        });
+      },
+    });
   }
 
   openPayAll(): void {
@@ -330,6 +360,8 @@ export class InvoicesPageComponent implements OnInit {
     this.payAllUseBalance.set(false);
     this.payAllFile.set(null);
     this.payAllPendingPayment.set(null);
+    this.payAllSplits.set([]);
+    this.payAllFiles.set([]);
     this.loadingOverlay.show();
     this.paymentsApi.checkPendingPayment().subscribe({
       next: (payments) => {
@@ -349,18 +381,41 @@ export class InvoicesPageComponent implements OnInit {
     this.payAllFile.set(event.files[0] ?? null);
   }
 
+  onPayAllSubmitted(submission: PaymentSplitSubmission): void {
+    this.payAllAmount.set(submission.amount);
+    this.payAllDate.set(new Date(submission.paymentDate + 'T00:00:00'));
+    this.payAllMethodId.set(submission.paymentMethodId ?? null);
+    this.payAllReference.set(submission.referenceNumber ?? '');
+    this.payAllUseBalance.set(submission.useBalance);
+    this.payAllSplits.set(submission.paymentSplits);
+    this.payAllFiles.set(submission.files);
+    this.submitPayAll();
+  }
+
   submitPayAll(): void {
     if (!this.canSubmitPayAll()) return;
     this.payingAll.set(true);
     const useFull = this.payAllAmount() >= this.payableDebt();
-    const req = {
-      paymentMethodId: this.payAllMethodId() ?? undefined,
-      referenceNumber: this.payAllReference().trim() || undefined,
-      paymentDate: this.formatDate(this.payAllDate()!),
-      useBalance: this.appliedPayAllBalance() > 0,
-      balanceAmount: this.appliedPayAllBalance() || undefined,
-    };
-    const file = this.payAllFile() ?? undefined;
+    const hasSplits = this.payAllSplits().length > 0;
+    const req = hasSplits
+      ? {
+          paymentDate: this.formatDate(this.payAllDate()!),
+          paymentSplits: this.payAllSplits(),
+          useBalance: this.payAllUseBalance(),
+          balanceAmount: this.appliedPayAllBalance() || undefined,
+        }
+      : {
+          paymentMethodId: this.payAllMethodId() ?? undefined,
+          referenceNumber: this.payAllReference().trim() || undefined,
+          paymentDate: this.formatDate(this.payAllDate()!),
+          useBalance: this.appliedPayAllBalance() > 0,
+          balanceAmount: this.appliedPayAllBalance() || undefined,
+        };
+    const file = hasSplits
+      ? this.payAllFiles().length
+        ? this.payAllFiles()
+        : undefined
+      : (this.payAllFile() ?? undefined);
     const apiCall = useFull
       ? this.paymentsApi.payAllDebt(req, file)
       : this.paymentsApi.payPartialDebt({ ...req, amount: this.payAllAmount() }, file);

@@ -7,6 +7,8 @@
   [lines]="lines()"
   [total]="total()"
   [valid]="valid()"
+  [credit]="credit()"
+  [creditWarningOnly]="creditWarningOnly()"
   (lineAdded)="lineAdded.emit()"
   (lineRemoved)="lineRemoved.emit($event)"
   (productChangeRequested)="productChangeRequested.emit($event)"

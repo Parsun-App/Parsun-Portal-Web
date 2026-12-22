@@ -22,8 +22,13 @@ export class ProductsApiService {
     return this.http.get<PagedResponse<PortalProduct>>(this.baseUrl, { params });
   }
 
-  downloadCatalogPdf(): Observable<Blob> {
+  downloadCatalogPdf(categoryIds?: string[]): Observable<Blob> {
+    let params = new HttpParams();
+    if (categoryIds?.length) {
+      params = params.set('categoryIds', categoryIds.join(','));
+    }
     return this.http.get(`${this.baseUrl}/catalog/pdf`, {
+      params,
       responseType: 'blob',
     });
   }

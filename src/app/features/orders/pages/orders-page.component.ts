@@ -50,6 +50,14 @@ import { OrderDetailDialogComponent } from '@features/orders/components/order-de
 import { OrderFormDialogComponent } from '@features/orders/components/order-form-dialog/order-form-dialog.component';
 import { ProductSelectorDialogComponent } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
 import { CancelReasonDialogComponent } from '@shared/components/cancel-reason-dialog/cancel-reason-dialog.component';
+import {
+  PaymentSplitDialogComponent,
+  PaymentSplitSubmission,
+} from '@features/payments/components/payment-split-dialog/payment-split-dialog.component';
+import {
+  PaymentsApiService,
+  PaymentMethod,
+} from '@features/payments/services/api/payments-api.service';
 
 import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
 import { clearNotificationFocusFromUrl } from '@shared/utils/notification-focus-url';
@@ -94,6 +102,7 @@ interface FormLine {
     PageHeaderComponent,
     PdfViewerDialogComponent,
     CancelReasonDialogComponent,
+    PaymentSplitDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './orders-page.component.html',
@@ -105,6 +114,7 @@ export class OrdersPageComponent implements OnInit {
   private readonly loadingOverlay = inject(LoadingOverlayService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly productsApi = inject(ProductsApiService);
+  private readonly paymentsApi = inject(PaymentsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -113,6 +123,7 @@ export class OrdersPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.ordersService.load();
+    this.ordersService.loadCredit?.();
     this.ordersService.createDialogRequested$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.openCreateDialog());
@@ -154,9 +165,27 @@ export class OrdersPageComponent implements OnInit {
   readonly editingOrderId = signal<string | null>(null);
   readonly cancelDialogVisible = signal(false);
   readonly cancelTargetId = signal<string | null>(null);
+  readonly credit = computed(() => this.ordersService.credit?.() ?? null);
+  readonly existingPaymentAmount = signal(0);
+  readonly attachedPayment = signal<PaymentSplitSubmission | null>(null);
+  readonly orderPaymentDialogVisible = signal(false);
+  readonly paymentMethods = signal<PaymentMethod[]>([]);
 
   readonly draftTotal = computed(() =>
     this.lines().reduce((sum, l) => sum + l.quantity * l.unitPrice, 0),
+  );
+
+  readonly orderShortfall = computed(() => {
+    const credit = this.credit();
+    if (!credit) return 0;
+    return Math.max(0, this.draftTotal() - credit.availableCredit);
+  });
+
+  readonly remainingMissingPayment = computed(() =>
+    Math.max(
+      0,
+      this.orderShortfall() - this.existingPaymentAmount() - (this.attachedPayment()?.amount ?? 0),
+    ),
   );
 
   readonly selectorExcludedProductIds = computed(() => {
@@ -228,13 +257,19 @@ export class OrdersPageComponent implements OnInit {
     this.editingOrderId.set(null);
     this.notes.set('');
     this.lines.set([]);
+    this.existingPaymentAmount.set(0);
+    this.attachedPayment.set(null);
     this.selectorTargetLineIndex.set(null);
+    this.ordersService.loadCredit?.();
     this.productSelectorVisible.set(true);
   }
 
   openEditDialog(id: string): void {
     this.isEditing.set(true);
     this.editingOrderId.set(id);
+    this.attachedPayment.set(null);
+    this.existingPaymentAmount.set(0);
+    this.ordersService.loadCredit?.();
     this.loadingOverlay.show();
     this.ensureProductsThenOpen(() => {
       this.ordersService
@@ -242,6 +277,7 @@ export class OrdersPageComponent implements OnInit {
         .pipe(finalize(() => this.loadingOverlay.hide()))
         .subscribe((detail) => {
           this.notes.set(detail.notes ?? '');
+          this.existingPaymentAmount.set(detail.attachedPaymentAmount ?? 0);
           const productMap = new Map(this.products().map((p) => [p.id, p]));
           this.lines.set(
             detail.lines.map((l) => ({
@@ -287,6 +323,7 @@ export class OrdersPageComponent implements OnInit {
     const key = `${productId}:${quantity}`;
     if (key === this.productCreationKey) return;
     this.productCreationKey = key;
+    this.ordersService.loadCredit?.();
     this.ensureProductsThenOpen(() => {
       const product = this.products().find((item) => item.id === productId);
       if (!product) {
@@ -303,6 +340,7 @@ export class OrdersPageComponent implements OnInit {
           unitPrice: product.price,
         },
       ]);
+      this.ordersService.loadCredit?.();
       this.ordersService.openCreateDialog();
       void this.clearProductCreationParams();
     });
@@ -370,6 +408,7 @@ export class OrdersPageComponent implements OnInit {
     }
     this.selectorTargetLineIndex.set(null);
     if (!this.createDialogVisible()) {
+      this.ordersService.loadCredit?.();
       this.ordersService.openCreateDialog();
     }
   }
@@ -392,7 +431,39 @@ export class OrdersPageComponent implements OnInit {
           line.product !== null &&
           line.quantity > 0 &&
           line.quantity <= line.product.availableStock,
-      )
+      ) &&
+      this.remainingMissingPayment() <= 0.005
+    );
+  }
+
+  openOrderPaymentDialog(): void {
+    if (this.paymentMethods().length === 0) {
+      this.paymentsApi.getPaymentMethods().subscribe({
+        next: (methods) => this.paymentMethods.set(methods),
+        error: () => this.paymentMethods.set([]),
+      });
+    }
+    this.orderPaymentDialogVisible.set(true);
+  }
+
+  clearAttachedPayment(): void {
+    this.attachedPayment.set(null);
+  }
+
+  onOrderPaymentSubmitted(submission: PaymentSplitSubmission): void {
+    this.attachedPayment.set(submission);
+    this.orderPaymentDialogVisible.set(false);
+  }
+
+  orderPaymentMaxAmount(): number {
+    return Math.max(0, this.draftTotal() - this.existingPaymentAmount());
+  }
+
+  orderPaymentInitialAmount(): number {
+    const missing = this.remainingMissingPayment();
+    return Math.min(
+      missing > 0 ? missing : this.orderPaymentMaxAmount(),
+      this.orderPaymentMaxAmount(),
     );
   }
 
@@ -410,10 +481,23 @@ export class OrdersPageComponent implements OnInit {
         unitPrice: l.unitPrice,
       })),
     };
+    const submission = this.attachedPayment();
+    const payment = submission
+      ? {
+          request: {
+            amount: submission.amount,
+            paymentDate: submission.paymentDate,
+            paymentSplits: submission.paymentSplits,
+            paymentMethodId: submission.paymentMethodId,
+            referenceNumber: submission.referenceNumber,
+          },
+          files: submission.files,
+        }
+      : undefined;
     if (this.isEditing() && this.editingOrderId()) {
-      this.ordersService.updateOrder(this.editingOrderId()!, request);
+      this.ordersService.updateOrder(this.editingOrderId()!, request, payment);
     } else {
-      this.ordersService.create(request);
+      this.ordersService.create(request, payment);
     }
   }
 

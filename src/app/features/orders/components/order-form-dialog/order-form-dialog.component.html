@@ -184,6 +184,141 @@
       </div>
     </div>
 
+    @if (credit(); as creditInfo) {
+      <div
+        class="flex flex-col gap-3 rounded-2xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-800/50"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-credit-card text-primary"></i>
+            <span class="text-sm font-semibold text-surface-800 dark:text-surface-100"
+              >Crédito del cliente</span
+            >
+          </div>
+          <span
+            class="rounded-full px-2.5 py-1 text-xs font-semibold"
+            [class.bg-emerald-100]="shortfall() <= 0.005"
+            [class.text-emerald-700]="shortfall() <= 0.005"
+            [class.bg-red-100]="shortfall() > 0.005"
+            [class.text-red-700]="shortfall() > 0.005"
+          >
+            @if (shortfall() > 0.005) {
+              {{ creditWarningOnly() ? 'Excede crédito disponible' : 'Requiere pago adjunto' }}
+            } @else {
+              {{ creditWarningOnly() ? 'Dentro del crédito' : 'Crédito suficiente' }}
+            }
+          </span>
+        </div>
+        <div class="grid gap-3 text-sm sm:grid-cols-2">
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Límite de crédito</span>
+            <span class="font-semibold tabular-nums text-surface-900 dark:text-surface-100">{{
+              creditInfo.creditLimit | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Saldo a favor</span>
+            <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{{
+              creditInfo.balanceInFavor | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Deuda actual</span>
+            <span class="font-semibold tabular-nums text-surface-900 dark:text-surface-100">{{
+              creditInfo.currentDebt | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Pedidos confirmados</span>
+            <span class="font-semibold tabular-nums text-surface-900 dark:text-surface-100">{{
+              creditInfo.pendingOrdersAmount | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:col-span-2 sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Crédito disponible</span>
+            <span class="text-base font-bold tabular-nums text-primary">{{
+              creditInfo.availableCredit | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (!credit()) {
+      <div
+        class="flex items-center gap-2 rounded-2xl border border-surface-200 bg-surface-50 p-4 text-sm text-surface-500 dark:border-surface-700 dark:bg-surface-800/50"
+      >
+        <i class="pi pi-spin pi-spinner text-sm"></i>
+        <span>Cargando información de crédito...</span>
+      </div>
+    }
+
+    @if (shortfall() > 0) {
+      <div
+        class="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/40"
+      >
+        <div class="flex items-start gap-2 text-amber-800 dark:text-amber-300">
+          <i class="pi pi-exclamation-triangle mt-0.5"></i>
+          <div>
+            <p class="font-semibold">
+              {{
+                creditWarningOnly()
+                  ? 'El presupuesto supera el crédito disponible'
+                  : 'El pedido supera el crédito disponible'
+              }}
+            </p>
+            <p class="text-xs">
+              Faltante: {{ shortfall() | currency: 'USD' : 'symbol' }}.
+              @if (!creditWarningOnly()) {
+                Adjunta un pago por al menos el faltante para poder guardar el pedido.
+              } @else {
+                Se excede el crédito disponible del cliente.
+              }
+            </p>
+          </div>
+        </div>
+        @if (!creditWarningOnly()) {
+          @if (existingPaymentAmount() > 0) {
+            <p class="text-xs text-amber-800 dark:text-amber-300">
+              Pago ya adjunto al pedido:
+              {{ existingPaymentAmount() | currency: 'USD' : 'symbol' }}
+            </p>
+          }
+          @if (attachedPayment(); as payment) {
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
+              <span>
+                Pago adjunto: {{ payment.amount | currency: 'USD' : 'symbol' }} ·
+                {{ payment.paymentSplits.length }} forma(s) de pago
+              </span>
+              <p-button
+                label="Quitar"
+                icon="pi pi-times"
+                size="small"
+                severity="secondary"
+                [text]="true"
+                (click)="clearPaymentRequested.emit()"
+              />
+            </div>
+          }
+          @if (missingPayment() > 0.005) {
+            <p-button
+              [label]="'Adjuntar pago por ' + (missingPayment() | currency: 'USD' : 'symbol')"
+              icon="pi pi-credit-card"
+              size="small"
+              (click)="attachPaymentRequested.emit()"
+              styleClass="w-full sm:w-auto"
+            />
+          } @else {
+            <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              El pago adjunto cubre el faltante de crédito.
+            </p>
+          }
+        }
+      </div>
+    }
+
     <div
       class="flex items-center justify-between gap-3 rounded-2xl bg-[linear-gradient(120deg,#1e40af_0%,#2563eb_55%,#b91c2c_100%)] px-5 py-4 text-white shadow-lg"
     >

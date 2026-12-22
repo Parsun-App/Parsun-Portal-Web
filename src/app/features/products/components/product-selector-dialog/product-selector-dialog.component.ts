@@ -31,6 +31,14 @@ export interface ProductSelectorResult {
   quantity: number;
 }
 
+export interface ProductSelectorCredit {
+  creditLimit: number;
+  balanceInFavor: number;
+  currentDebt: number;
+  pendingOrdersAmount: number;
+  availableCredit: number;
+}
+
 interface CategoryOption {
   label: string;
   value: string | null;
@@ -60,6 +68,7 @@ export class ProductSelectorDialogComponent {
   readonly visible = model(false);
   readonly dialogVisible = signal(false);
   readonly excludedProductIds = input<readonly string[]>([]);
+  readonly credit = input<ProductSelectorCredit | null>(null);
   readonly selectionConfirmed = output<ProductSelectorResult[]>();
 
   readonly products = signal<PortalProduct[]>([]);
@@ -91,6 +100,21 @@ export class ProductSelectorDialogComponent {
     const excluded = new Set(this.excludedProductIds());
     return this.products().filter((product) => !excluded.has(product.id));
   });
+
+  readonly selectionTotal = computed(() =>
+    this.selections().reduce(
+      (sum, selection) => sum + selection.quantity * selection.product.price,
+      0,
+    ),
+  );
+
+  readonly creditShortfall = computed(() => {
+    const credit = this.credit();
+    if (!credit) return 0;
+    return Math.max(0, this.selectionTotal() - credit.availableCredit);
+  });
+
+  readonly exceedsCredit = computed(() => this.creditShortfall() > 0.005);
 
   readonly canConfirm = computed(
     () =>

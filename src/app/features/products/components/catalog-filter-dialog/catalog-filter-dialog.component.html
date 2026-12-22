@@ -1,0 +1,66 @@
+<p-dialog
+  [focusOnShow]="false"
+  [(visible)]="visible"
+  [modal]="true"
+  [appendTo]="'body'"
+  [style]="{ width: 'min(34rem, calc(100vw - 2rem))' }"
+  [draggable]="false"
+  styleClass="portal-form-dialog"
+  (onShow)="onShow()"
+>
+  <ng-template #header>
+    <div class="flex min-w-0 flex-1 items-center gap-3">
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+        style="background: rgba(30, 64, 175, 0.12); color: #1e40af"
+      >
+        <i class="pi pi-file-pdf text-lg"></i>
+      </span>
+      <div class="min-w-0">
+        <h2 class="truncate text-lg font-semibold text-surface-900 dark:text-surface-100">
+          Descargar catálogo
+        </h2>
+        <p class="text-xs text-surface-500">Filtra las categorías antes de generar el reporte</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-3">
+    <label class="text-sm font-medium text-surface-800 dark:text-surface-100"> Categorías </label>
+    <p-multiselect
+      [options]="categories()"
+      optionLabel="label"
+      optionValue="value"
+      [ngModel]="selectedCategoryIds()"
+      (ngModelChange)="selectedCategoryIds.set($event ?? [])"
+      placeholder="Todas las categorías"
+      display="chip"
+      [filter]="true"
+      filterBy="label"
+      [showClear]="true"
+      [appendTo]="'body'"
+      class="w-full"
+      [ngModelOptions]="{ standalone: true }"
+    />
+    <p class="text-xs text-surface-500">
+      Si no seleccionas ninguna categoría se incluirán todos los productos del catálogo.
+    </p>
+  </div>
+
+  <ng-template #footer>
+    <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
+      <p-button
+        label="Cancelar"
+        [outlined]="true"
+        (click)="onCancel()"
+        styleClass="w-full sm:w-auto"
+      />
+      <p-button
+        label="Generar catálogo"
+        icon="pi pi-check"
+        (click)="onConfirm()"
+        styleClass="w-full sm:w-auto"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

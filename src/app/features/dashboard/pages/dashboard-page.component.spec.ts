@@ -10,6 +10,7 @@ import { AuthService } from '@features/auth/services/application/auth.service';
 import { QuotesService } from '@features/quotes/services/application/quotes.service';
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
+import { ProductsService } from '@features/products/services/application/products.service';
 import { PortalDashboard } from '@features/dashboard/models';
 
 function createMockService() {
@@ -80,6 +81,10 @@ describe('DashboardPageComponent', () => {
         { provide: QuotesService, useValue: createMockService() },
         { provide: OrdersService, useValue: createMockService() },
         { provide: ProductsApiService, useValue: { downloadCatalogPdf: vi.fn() } },
+        {
+          provide: ProductsService,
+          useValue: { categoryOptions: signal([{ label: 'Todas las categorías', value: null }]) },
+        },
       ],
     }).compileComponents();
 

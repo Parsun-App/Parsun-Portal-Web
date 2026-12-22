@@ -24,8 +24,6 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { PageHeaderComponent, SearchFieldComponent } from '@shared/components/ui';
 import { ListActionButtonsComponent, type ListAction } from '@shared/components/list';
 import { ProductDetailDialogComponent } from '@features/products/components/product-detail-dialog/product-detail-dialog.component';
-import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
-import { environment } from '@env/environment';
 import { PORTAL_MODULE_COLORS } from '@shared/utils/module-colors';
 import { buildApiFileUrl } from '@shared/utils/api-file-url';
 
@@ -52,14 +50,12 @@ const VIEW_MODE_STORAGE_KEY = 'parsun-products-view-mode';
     SearchFieldComponent,
     ListActionButtonsComponent,
     ProductDetailDialogComponent,
-    PdfViewerDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './products-page.component.html',
 })
 export class ProductsPageComponent implements OnInit, OnDestroy {
   private readonly productsService = inject(ProductsService);
-  private readonly pdfViewerService = inject(PdfViewerService);
 
   readonly colors = PORTAL_MODULE_COLORS;
   readonly loading = this.productsService.loading;
@@ -157,14 +153,6 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
 
   actionsFor(product: PortalProduct): ListAction[] {
     return [{ label: 'Ver detalle', icon: 'pi pi-eye', command: () => this.openDetail(product) }];
-  }
-
-  downloadCatalog(): void {
-    this.pdfViewerService.open({
-      url: `${environment.apiUrl}/portal/products/catalog/pdf`,
-      title: 'Cat&aacute;logo Comercial',
-      fileName: 'catalogo-comercial.pdf',
-    });
   }
 
   searchChanged(term: string): void {

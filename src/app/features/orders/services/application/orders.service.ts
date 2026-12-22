@@ -6,7 +6,9 @@ import {
   OrdersApiService,
   CreateOrderRequest,
   UpdateOrderRequest,
+  PortalCreditStatus,
 } from '@features/orders/services/api/orders-api.service';
+import type { OrderPaymentRequest } from '@features/payments/services/api/payments-api.service';
 import { PortalOrderList, PortalOrderDetail } from '@features/orders/models';
 import { ORDERS_MESSAGES } from '@features/orders/messages/orders.messages';
 import type { PagedResponse } from '@shared/models';
@@ -43,6 +45,7 @@ export class OrdersService {
   readonly pageSize = signal(10);
   readonly summaryPending = signal(0);
   readonly summaryTotalAmount = signal(0);
+  readonly credit = signal<PortalCreditStatus | null>(null);
   readonly detail = signal<PortalOrderDetail | null>(null);
   readonly detailDialogVisible = signal(false);
   readonly createDialogVisible = signal(false);
@@ -78,6 +81,16 @@ export class OrdersService {
       )
       .subscribe();
     this.loadSummary();
+  }
+
+  loadCredit(): void {
+    this.api
+      .getCredit()
+      .pipe(
+        tap((credit) => this.credit.set(credit)),
+        catchError(() => of(null)),
+      )
+      .subscribe();
   }
 
   loadSummary(): void {
@@ -178,6 +191,7 @@ export class OrdersService {
   }
 
   openCreateDialog(): void {
+    this.loadCredit();
     this.createDialogVisible.set(true);
   }
 
@@ -198,17 +212,20 @@ export class OrdersService {
     return this.api.getById(id);
   }
 
-  create(request: CreateOrderRequest): void {
+  create(
+    request: CreateOrderRequest,
+    payment?: { request: OrderPaymentRequest; files: File[] },
+  ): void {
     this.creating.set(true);
     this.api
       .create(request)
       .pipe(
-        tap(() => {
-          this.creating.set(false);
-          this.createDialogVisible.set(false);
-          this.messageService.add(ORDERS_MESSAGES.createSuccess);
-          this.load();
-          this.created$.next();
+        tap((detail) => {
+          if (payment) {
+            this.attachPaymentAndFinish(detail.id, payment, false);
+            return;
+          }
+          this.finishCreate();
         }),
         catchError(() => {
           this.creating.set(false);
@@ -219,16 +236,21 @@ export class OrdersService {
       .subscribe();
   }
 
-  updateOrder(id: string, request: UpdateOrderRequest): void {
+  updateOrder(
+    id: string,
+    request: UpdateOrderRequest,
+    payment?: { request: OrderPaymentRequest; files: File[] },
+  ): void {
     this.creating.set(true);
     this.api
       .update(id, request)
       .pipe(
         tap(() => {
-          this.creating.set(false);
-          this.createDialogVisible.set(false);
-          this.messageService.add(ORDERS_MESSAGES.updateSuccess);
-          this.load();
+          if (payment) {
+            this.attachPaymentAndFinish(id, payment, true);
+            return;
+          }
+          this.finishUpdate();
         }),
         catchError(() => {
           this.creating.set(false);
@@ -237,6 +259,46 @@ export class OrdersService {
         }),
       )
       .subscribe();
+  }
+
+  private attachPaymentAndFinish(
+    orderId: string,
+    payment: { request: OrderPaymentRequest; files: File[] },
+    editing: boolean,
+  ): void {
+    const files = payment.files.length ? payment.files : undefined;
+    this.api.attachPayment(orderId, payment.request, files).subscribe({
+      next: () => {
+        this.messageService.add(ORDERS_MESSAGES.paymentSuccess);
+        if (editing) {
+          this.finishUpdate();
+        } else {
+          this.finishCreate();
+        }
+      },
+      error: () => {
+        this.creating.set(false);
+        this.messageService.add(ORDERS_MESSAGES.paymentError);
+        this.load();
+      },
+    });
+  }
+
+  private finishCreate(): void {
+    this.creating.set(false);
+    this.createDialogVisible.set(false);
+    this.messageService.add(ORDERS_MESSAGES.createSuccess);
+    this.loadCredit();
+    this.load();
+    this.created$.next();
+  }
+
+  private finishUpdate(): void {
+    this.creating.set(false);
+    this.createDialogVisible.set(false);
+    this.messageService.add(ORDERS_MESSAGES.updateSuccess);
+    this.loadCredit();
+    this.load();
   }
 
   confirmOrder(id: string): void {

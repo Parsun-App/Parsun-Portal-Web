@@ -9,3 +9,7 @@ Customers can apply their available balance in favor (`useBalance` + `balanceAmo
 The invoice summary exposes `availableBalance`, which the invoices page and payment dialogs use to show available saldo a favor and calculate the amount to apply.
 
 Portal payments are pending until a finance user approves them. `pending-check` prevents duplicate pending payments for the same invoice.
+
+## Payment splits
+
+Payments can be split into multiple `paymentSplits`. Each split contains `paymentMethodId` (`null` for `CUSTOMER_BALANCE`), `amount`, optional `referenceNumber`, and optional `voucherIndex` pointing to a `justificantes[]` multipart file. Payment responses, pending checks and payment detail include `paymentSplits`. The payment detail dialog renders each split with its method, amount, reference and voucher URL when present.

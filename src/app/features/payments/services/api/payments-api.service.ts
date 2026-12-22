@@ -19,6 +19,13 @@ export interface PaymentMethod {
   active: boolean;
 }
 
+export interface PaymentSplitRequest {
+  paymentMethodId?: string | null;
+  amount: number;
+  referenceNumber?: string;
+  voucherIndex?: number;
+}
+
 export interface PayInvoiceRequest {
   amount: number;
   paymentMethodId?: string;
@@ -26,6 +33,7 @@ export interface PayInvoiceRequest {
   paymentDate?: string;
   useBalance?: boolean;
   balanceAmount?: number;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 export interface PayAllDebtRequest {
@@ -34,6 +42,7 @@ export interface PayAllDebtRequest {
   paymentDate?: string;
   useBalance?: boolean;
   balanceAmount?: number;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 export interface PayPartialDebtRequest {
@@ -43,6 +52,15 @@ export interface PayPartialDebtRequest {
   paymentDate?: string;
   useBalance?: boolean;
   balanceAmount?: number;
+  paymentSplits?: PaymentSplitRequest[];
+}
+
+export interface OrderPaymentRequest {
+  amount: number;
+  paymentMethodId?: string;
+  referenceNumber?: string;
+  paymentDate?: string;
+  paymentSplits?: PaymentSplitRequest[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -90,24 +108,39 @@ export class PaymentsApiService {
     return this.http.get<PortalPaymentDetail>(`${this.portalBaseUrl}/payments/${id}`);
   }
 
-  payInvoice(invoiceId: string, request: PayInvoiceRequest, file?: File): Observable<void> {
+  payInvoice(
+    invoiceId: string,
+    request: PayInvoiceRequest,
+    files?: File | File[],
+  ): Observable<void> {
     return this.http.post<void>(
       `${this.portalBaseUrl}/invoices/${invoiceId}/pay`,
-      this.buildPaymentFormData(request, file),
+      this.buildPaymentFormData(request, files),
     );
   }
 
-  payAllDebt(request: PayAllDebtRequest, file?: File): Observable<void> {
+  payAllDebt(request: PayAllDebtRequest, files?: File | File[]): Observable<void> {
     return this.http.post<void>(
       `${this.portalBaseUrl}/debt/pay`,
-      this.buildPaymentFormData(request, file),
+      this.buildPaymentFormData(request, files),
     );
   }
 
-  payPartialDebt(request: PayPartialDebtRequest, file?: File): Observable<void> {
+  payPartialDebt(request: PayPartialDebtRequest, files?: File | File[]): Observable<void> {
     return this.http.post<void>(
       `${this.portalBaseUrl}/debt/pay-partial`,
-      this.buildPaymentFormData(request, file),
+      this.buildPaymentFormData(request, files),
+    );
+  }
+
+  payOrder(
+    orderId: string,
+    request: OrderPaymentRequest,
+    files?: File | File[],
+  ): Observable<PortalPaymentDetail> {
+    return this.http.post<PortalPaymentDetail>(
+      `${this.portalBaseUrl}/orders/${orderId}/payment`,
+      this.buildPaymentFormData(request, files),
     );
   }
 
@@ -128,13 +161,17 @@ export class PaymentsApiService {
   }
 
   private buildPaymentFormData(
-    request: PayInvoiceRequest | PayAllDebtRequest | PayPartialDebtRequest,
-    file?: File,
+    request: PayInvoiceRequest | PayAllDebtRequest | PayPartialDebtRequest | OrderPaymentRequest,
+    files?: File | File[],
   ): FormData {
     const formData = new FormData();
     formData.append('request', new Blob([JSON.stringify(request)], { type: 'application/json' }));
-    if (file) {
-      formData.append('justificante', file);
+    if (Array.isArray(files)) {
+      for (const file of files) {
+        formData.append('justificantes[]', file);
+      }
+    } else if (files) {
+      formData.append('justificante', files);
     }
     return formData;
   }

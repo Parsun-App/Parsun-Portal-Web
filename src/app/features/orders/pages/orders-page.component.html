@@ -197,6 +197,11 @@
   [lines]="lines()"
   [total]="draftTotal()"
   [valid]="canSubmit()"
+  [credit]="credit()"
+  [existingPaymentAmount]="existingPaymentAmount()"
+  [attachedPayment]="attachedPayment()"
+  (attachPaymentRequested)="openOrderPaymentDialog()"
+  (clearPaymentRequested)="clearAttachedPayment()"
   (lineAdded)="addLine()"
   (lineRemoved)="removeLine($event)"
   (productChangeRequested)="openProductSelectorForLine($event)"
@@ -207,6 +212,7 @@
 <app-product-selector-dialog
   [(visible)]="productSelectorVisible"
   [excludedProductIds]="selectorExcludedProductIds()"
+  [credit]="credit()"
   (selectionConfirmed)="onProductSelected($event)"
 />
 
@@ -215,6 +221,18 @@
   title="Cancelar pedido"
   message="¿Seguro que deseas cancelar este pedido? Indica el motivo."
   (confirmed)="confirmCancelOrder($event)"
+/>
+
+<app-payment-split-dialog
+  [(visible)]="orderPaymentDialogVisible"
+  [fullAmount]="orderPaymentMaxAmount()"
+  [initialAmount]="orderPaymentInitialAmount()"
+  [availableBalance]="credit()?.balanceInFavor ?? 0"
+  [paymentMethods]="paymentMethods()"
+  [processing]="creating()"
+  title="Adjuntar pago al pedido"
+  submitLabel="Adjuntar pago"
+  (submitted)="onOrderPaymentSubmitted($event)"
 />
 
 <app-pdf-viewer-dialog />
