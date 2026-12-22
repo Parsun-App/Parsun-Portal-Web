@@ -60,6 +60,7 @@ describe('PaymentSplitDialogComponent', () => {
     };
     const emitted = vi.fn();
     fixture.componentInstance.submitted.subscribe(emitted);
+    fixture.componentRef.setInput('fullAmount', 2000);
     component.onUseBalanceChange(true);
     component.updateSplitField(1, { paymentMethodId: 'm1', amount: 1000, reference: 'REF-1' });
     const file = new File(['proof'], 'proof.pdf', { type: 'application/pdf' });
@@ -85,18 +86,24 @@ describe('PaymentSplitDialogComponent', () => {
     );
   });
 
-  it('rejects a split total that does not match the payment amount', () => {
+  it('allows partial payments without requiring the full debt amount', () => {
     const component = fixture.componentInstance as unknown as {
       updateSplitField: (
         key: number,
         patch: { amount?: number; reference?: string; paymentMethodId?: string | null },
       ) => void;
       missingRequirements: () => string[];
+      valid: () => boolean;
+      totalPayment: () => number;
     };
-    component.updateSplitField(1, { amount: 500, reference: 'REF-1' });
-    expect(component.missingRequirements()).toContain(
-      'Asigna el monto total entre las formas de pago',
-    );
+    component.updateSplitField(1, {
+      amount: 500,
+      paymentMethodId: 'm1',
+      reference: 'REF-1',
+    });
+    expect(component.totalPayment()).toBe(500);
+    expect(component.missingRequirements()).toEqual([]);
+    expect(component.valid()).toBe(true);
   });
 
   it('removes added payment methods when saldo a favor covers the whole payment', () => {
@@ -161,5 +168,27 @@ describe('PaymentSplitDialogComponent', () => {
     component.updateSplitField(keys[0], { amount: 30, reference: 'REF-1' });
     expect(component.methodSplits()[0].amount).toBe(30);
     expect(component.methodSplits()[1].amount).toBe(10);
+  });
+
+  it('reduces and removes method lines when saldo a favor is applied', () => {
+    const component = fixture.componentInstance as unknown as {
+      onUseBalanceChange: (active: boolean) => void;
+      addMethodSplit: () => void;
+      updateSplitField: (
+        key: number,
+        patch: { amount?: number; reference?: string; paymentMethodId?: string | null },
+      ) => void;
+      methodSplits: () => Array<{ key: number; amount: number }>;
+      totalPayment: () => number;
+    };
+    fixture.componentRef.setInput('fullAmount', 2000);
+    fixture.componentRef.setInput('availableBalance', 1500);
+    fixture.detectChanges();
+    component.updateSplitField(1, { paymentMethodId: 'm1', amount: 1200, reference: 'REF-1' });
+    component.addMethodSplit();
+    component.updateSplitField(2, { paymentMethodId: 'm1', amount: 800, reference: 'REF-2' });
+    component.onUseBalanceChange(true);
+    expect(component.totalPayment()).toBe(2000);
+    expect(component.methodSplits().map((split) => split.amount)).toEqual([500]);
   });
 });
