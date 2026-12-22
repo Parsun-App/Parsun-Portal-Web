@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PortalProduct } from '@features/products/models';
 import { ButtonModule } from 'primeng/button';
@@ -7,6 +7,8 @@ import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { buildApiFileUrl } from '@shared/utils/api-file-url';
+import type { PortalCreditStatus } from '@features/orders/services/api/orders-api.service';
+import type { PaymentSplitSubmission } from '@features/payments/components/payment-split-dialog/payment-split-dialog.component';
 
 export interface OrderFormLine {
   product: PortalProduct | null;
@@ -41,11 +43,31 @@ export class OrderFormDialogComponent {
   readonly lines = input.required<OrderFormLine[]>();
   readonly total = input.required<number>();
   readonly valid = input(false);
+  readonly credit = input<PortalCreditStatus | null>(null);
+  readonly creditWarningOnly = input(false);
+  readonly existingPaymentAmount = input(0);
+  readonly attachedPayment = input<PaymentSplitSubmission | null>(null);
   readonly lineAdded = output<void>();
   readonly lineRemoved = output<number>();
   readonly productChangeRequested = output<number>();
   readonly quantityChanged = output<QuantityChange>();
   readonly submitted = output<void>();
+  readonly attachPaymentRequested = output<void>();
+  readonly clearPaymentRequested = output<void>();
+
+  readonly shortfall = computed(() => {
+    const credit = this.credit();
+    if (!credit) return 0;
+    return Math.max(0, this.total() - credit.availableCredit);
+  });
+
+  readonly attachedTotal = computed(
+    () => this.existingPaymentAmount() + (this.attachedPayment()?.amount ?? 0),
+  );
+
+  readonly missingPayment = computed(() => Math.max(0, this.shortfall() - this.attachedTotal()));
+
+  readonly paymentCovered = computed(() => this.missingPayment() <= 0.005);
 
   buildPhotoUrl(photo: string | null): string | null {
     return buildApiFileUrl(photo);

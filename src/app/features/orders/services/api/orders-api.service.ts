@@ -4,10 +4,20 @@ import { Observable } from 'rxjs';
 import { environment } from '@env/environment';
 import { PortalOrderList, PortalOrderDetail } from '@features/orders/models';
 import type { PagedResponse } from '@shared/models';
+import type { OrderPaymentRequest } from '@features/payments/services/api/payments-api.service';
+import type { PortalPaymentDetail } from '@features/payments/models';
 
 export interface PortalOrderSummary {
   pendingCount: number;
   totalAmount: number;
+}
+
+export interface PortalCreditStatus {
+  creditLimit: number;
+  balanceInFavor: number;
+  currentDebt: number;
+  pendingOrdersAmount: number;
+  availableCredit: number;
 }
 
 export interface CreateOrderLineRequest {
@@ -65,6 +75,25 @@ export class OrdersApiService {
 
   getById(id: string): Observable<PortalOrderDetail> {
     return this.http.get<PortalOrderDetail>(`${this.baseUrl}/${id}`);
+  }
+
+  getCredit(): Observable<PortalCreditStatus> {
+    return this.http.get<PortalCreditStatus>(`${this.baseUrl}/credit`);
+  }
+
+  attachPayment(
+    orderId: string,
+    request: OrderPaymentRequest,
+    files?: File | File[],
+  ): Observable<PortalPaymentDetail> {
+    const formData = new FormData();
+    formData.append('request', new Blob([JSON.stringify(request)], { type: 'application/json' }));
+    if (Array.isArray(files)) {
+      for (const file of files) formData.append('justificantes[]', file);
+    } else if (files) {
+      formData.append('justificante', files);
+    }
+    return this.http.post<PortalPaymentDetail>(`${this.baseUrl}/${orderId}/payment`, formData);
   }
 
   create(request: CreateOrderRequest): Observable<PortalOrderDetail> {

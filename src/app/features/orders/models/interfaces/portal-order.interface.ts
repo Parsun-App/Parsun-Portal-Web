@@ -23,6 +23,12 @@ export interface PortalOrderDetail {
   invoiceNumber: string | null;
   createdAt: string;
   lines: PortalOrderLine[];
+  creditLimit?: number | null;
+  availableCredit?: number | null;
+  balanceInFavor?: number | null;
+  currentDebt?: number | null;
+  pendingOrdersAmount?: number | null;
+  attachedPaymentAmount?: number | null;
 }
 
 export interface PortalOrderLine {

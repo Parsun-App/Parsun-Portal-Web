@@ -206,6 +206,8 @@
   [lines]="lines()"
   [total]="draftTotal()"
   [valid]="canSubmit()"
+  [credit]="credit()"
+  [creditWarningOnly]="true"
   (lineAdded)="addLine()"
   (lineRemoved)="removeLine($event)"
   (productChangeRequested)="openProductSelectorForLine($event)"
@@ -216,5 +218,6 @@
 <app-product-selector-dialog
   [(visible)]="productSelectorVisible"
   [excludedProductIds]="selectorExcludedProductIds()"
+  [credit]="credit()"
   (selectionConfirmed)="onProductSelected($event)"
 />

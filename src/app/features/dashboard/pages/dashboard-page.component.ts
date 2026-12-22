@@ -16,6 +16,11 @@ import { DashboardService } from '@features/dashboard/services/application/dashb
 import { QuotesService } from '@features/quotes/services/application/quotes.service';
 import { OrdersService } from '@features/orders/services/application/orders.service';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
+import { ProductsService } from '@features/products/services/application/products.service';
+import {
+  CatalogCategoryOption,
+  CatalogFilterDialogComponent,
+} from '@features/products/components/catalog-filter-dialog/catalog-filter-dialog.component';
 import { QuotesPageComponent } from '@features/quotes/pages/quotes-page.component';
 import { OrdersPageComponent } from '@features/orders/pages/orders-page.component';
 import { merge, Subject, takeUntil } from 'rxjs';
@@ -61,6 +66,7 @@ interface QuickAction {
     MetricCardComponent,
     QuotesPageComponent,
     OrdersPageComponent,
+    CatalogFilterDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard-page.component.html',
@@ -72,10 +78,12 @@ export class DashboardPageComponent implements OnInit {
   readonly quotesService = inject(QuotesService);
   readonly ordersService = inject(OrdersService);
   private readonly productsApi = inject(ProductsApiService);
+  private readonly productsService = inject(ProductsService);
   private readonly fileDownload = inject(FileDownloadService);
 
   ngOnInit(): void {
     this.dashboardService.load();
+    this.ordersService.loadCredit?.();
     merge(this.quotesService.created$, this.ordersService.created$)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -85,7 +93,15 @@ export class DashboardPageComponent implements OnInit {
 
   readonly loading = this.dashboardService.loading;
   readonly dashboard = this.dashboardService.dashboard;
+  readonly credit = computed(() => this.ordersService.credit?.() ?? null);
   readonly downloadingCatalog = signal(false);
+  readonly catalogFilterVisible = signal(false);
+  readonly catalogCategories = computed<CatalogCategoryOption[]>(() =>
+    this.productsService
+      .categoryOptions()
+      .filter((option): option is { label: string; value: string } => option.value !== null)
+      .map((option) => ({ label: option.label, value: option.value })),
+  );
 
   readonly customerName = computed(() => this.authService.currentUser()?.legalName ?? 'Cliente');
   readonly getStatusLabel = getStatusLabel;
@@ -97,7 +113,7 @@ export class DashboardPageComponent implements OnInit {
       icon: 'pi pi-download',
       bg: PORTAL_MODULE_COLORS.products.background,
       color: PORTAL_MODULE_COLORS.products.icon,
-      action: () => this.downloadCatalog(),
+      action: () => this.openCatalogDialog(),
     },
     {
       label: 'Agregar Presupuesto',
@@ -137,9 +153,14 @@ export class DashboardPageComponent implements OnInit {
     this.dashboardService.load();
   }
 
-  downloadCatalog(): void {
+  openCatalogDialog(): void {
+    this.catalogFilterVisible.set(true);
+  }
+
+  downloadCatalog(categoryIds: string[] = []): void {
+    this.catalogFilterVisible.set(false);
     this.downloadingCatalog.set(true);
-    this.productsApi.downloadCatalogPdf().subscribe({
+    this.productsApi.downloadCatalogPdf(categoryIds).subscribe({
       next: (blob) => {
         void this.fileDownload.download(blob, 'catalogo-comercial.pdf').finally(() => {
           this.downloadingCatalog.set(false);
@@ -151,13 +172,6 @@ export class DashboardPageComponent implements OnInit {
 
   buildStats(data: PortalDashboard): StatCard[] {
     return [
-      {
-        label: 'Presupuestos Pendientes',
-        value: String(data.draftQuotes),
-        icon: 'pi pi-file-edit',
-        route: '/quotes',
-        gradient: 'linear-gradient(135deg, #1e40af, #2563eb)',
-      },
       {
         label: 'Pedidos Pendientes',
         value: String(data.pendingOrders),
@@ -174,7 +188,28 @@ export class DashboardPageComponent implements OnInit {
       },
       this.pendingAmountCard(data.pendingAmount),
       this.availableBalanceCard(data.availableBalance),
+      ...(this.credit() ? [this.creditCard()] : []),
     ];
+  }
+
+  private creditCard(): StatCard {
+    const credit = this.credit();
+    const available = credit?.availableCredit ?? 0;
+    const exceeded =
+      credit !== null &&
+      credit !== undefined &&
+      credit.currentDebt + credit.pendingOrdersAmount >
+        credit.creditLimit + credit.balanceInFavor + 0.005;
+    return {
+      label: exceeded ? 'Crédito Excedido' : 'Crédito Disponible',
+      value: available,
+      icon: 'pi pi-credit-card',
+      route: '/orders',
+      gradient: exceeded
+        ? 'linear-gradient(135deg, #b91c2c, #dc2626)'
+        : 'linear-gradient(135deg, #0f766e, #14b8a6)',
+      isCurrency: true,
+    };
   }
 
   private availableBalanceCard(balance: number): StatCard {

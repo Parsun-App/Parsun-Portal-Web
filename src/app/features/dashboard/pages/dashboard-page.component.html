@@ -290,6 +290,12 @@
   }
 </div>
 
+<app-catalog-filter-dialog
+  [(visible)]="catalogFilterVisible"
+  [categories]="catalogCategories()"
+  (confirmed)="downloadCatalog($event)"
+/>
+
 <div class="absolute w-0 h-0 overflow-hidden opacity-0 pointer-events-none">
   <app-quotes-page />
   <app-orders-page />

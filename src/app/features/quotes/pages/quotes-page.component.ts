@@ -35,6 +35,10 @@ import { PdfViewerDialogComponent, PdfViewerService } from '@core/pdf-viewer';
 import { environment } from '@env/environment';
 import { PortalQuoteList } from '@features/quotes/models';
 import { ProductsApiService } from '@features/products/services/api/products-api.service';
+import {
+  OrdersApiService,
+  PortalCreditStatus,
+} from '@features/orders/services/api/orders-api.service';
 import { ProductSelectorResult } from '@features/products/components/product-selector-dialog/product-selector-dialog.component';
 import { PortalProduct } from '@features/products/models';
 import { getStatusLabel } from '@shared/utils/status-labels';
@@ -105,6 +109,7 @@ export class QuotesPageComponent implements OnInit {
   private readonly loadingOverlay = inject(LoadingOverlayService);
   private readonly pdfViewerService = inject(PdfViewerService);
   private readonly productsApi = inject(ProductsApiService);
+  private readonly ordersApi = inject(OrdersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -113,6 +118,7 @@ export class QuotesPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.quotesService.load();
+    this.loadCredit();
     this.quotesService.createDialogRequested$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.openCreateDialog());
@@ -152,6 +158,7 @@ export class QuotesPageComponent implements OnInit {
   readonly lines = signal<FormLine[]>([this.emptyLine()]);
   readonly isEditing = signal(false);
   readonly editingQuoteId = signal<string | null>(null);
+  readonly credit = signal<PortalCreditStatus | null>(null);
   readonly cancelDialogVisible = signal(false);
   readonly cancelTargetId = signal<string | null>(null);
 
@@ -223,7 +230,15 @@ export class QuotesPageComponent implements OnInit {
     return { product: null, quantity: 1, unitPrice: 0 };
   }
 
+  loadCredit(): void {
+    this.ordersApi.getCredit().subscribe({
+      next: (credit) => this.credit.set(credit),
+      error: () => this.credit.set(null),
+    });
+  }
+
   openCreateDialog(): void {
+    this.loadCredit();
     this.isEditing.set(false);
     this.editingQuoteId.set(null);
     this.notes.set('');
@@ -233,6 +248,7 @@ export class QuotesPageComponent implements OnInit {
   }
 
   openEditDialog(id: string): void {
+    this.loadCredit();
     this.isEditing.set(true);
     this.editingQuoteId.set(id);
     this.loadingOverlay.show();
@@ -287,6 +303,7 @@ export class QuotesPageComponent implements OnInit {
     const key = `${productId}:${quantity}`;
     if (key === this.productCreationKey) return;
     this.productCreationKey = key;
+    this.loadCredit();
     this.ensureProductsThenOpen(() => {
       const product = this.products().find((item) => item.id === productId);
       if (!product) {
@@ -370,6 +387,7 @@ export class QuotesPageComponent implements OnInit {
     }
     this.selectorTargetLineIndex.set(null);
     if (!this.createDialogVisible()) {
+      this.loadCredit();
       this.quotesService.openCreateDialog();
     }
   }

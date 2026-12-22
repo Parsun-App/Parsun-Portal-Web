@@ -110,8 +110,8 @@ export class ProductsService {
     this.loadProducts().subscribe();
   }
 
-  downloadCatalog(): Observable<Blob> {
-    return this.api.downloadCatalogPdf();
+  downloadCatalog(categoryIds?: string[]): Observable<Blob> {
+    return this.api.downloadCatalogPdf(categoryIds);
   }
 
   load(): void {

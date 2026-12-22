@@ -53,6 +53,78 @@
     </div>
 
     <div
+      class="flex flex-col gap-3 rounded-2xl border p-4 text-sm"
+      [class.border-surface-200]="!exceedsCredit()"
+      [class.bg-surface-50]="!exceedsCredit()"
+      [class.dark:border-surface-700]="!exceedsCredit()"
+      [class.dark:bg-surface-800/50]="!exceedsCredit()"
+      [class.border-red-200]="exceedsCredit()"
+      [class.bg-red-50]="exceedsCredit()"
+      [class.dark:border-red-800]="exceedsCredit()"
+      [class.dark:bg-red-950/40]="exceedsCredit()"
+    >
+      @if (credit(); as creditInfo) {
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-credit-card text-primary"></i>
+            <span class="font-semibold text-surface-800 dark:text-surface-100"
+              >Crédito del cliente</span
+            >
+          </div>
+          <span
+            class="rounded-full px-2.5 py-1 text-xs font-semibold"
+            [class.bg-emerald-100]="!exceedsCredit()"
+            [class.text-emerald-700]="!exceedsCredit()"
+            [class.bg-red-100]="exceedsCredit()"
+            [class.text-red-700]="exceedsCredit()"
+          >
+            {{ exceedsCredit() ? 'Excede crédito disponible' : 'Dentro del crédito' }}
+          </span>
+        </div>
+        <div class="grid gap-3 text-sm sm:grid-cols-2">
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Límite de crédito</span>
+            <span class="font-semibold tabular-nums text-surface-900 dark:text-surface-100">{{
+              creditInfo.creditLimit | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Crédito disponible</span>
+            <span class="font-semibold tabular-nums text-primary">{{
+              creditInfo.availableCredit | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Total seleccionado</span>
+            <span class="font-semibold tabular-nums text-surface-900 dark:text-surface-100">{{
+              selectionTotal() | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+          <div class="flex justify-between sm:flex-col sm:gap-0.5">
+            <span class="text-surface-500 dark:text-surface-400">Saldo a favor</span>
+            <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{{
+              creditInfo.balanceInFavor | currency: 'USD' : 'symbol'
+            }}</span>
+          </div>
+        </div>
+        @if (exceedsCredit()) {
+          <div class="flex items-start gap-2 text-xs text-red-700 dark:text-red-300">
+            <i class="pi pi-exclamation-triangle mt-0.5"></i>
+            <span>
+              La selección supera el crédito disponible. Faltante:
+              <strong>{{ creditShortfall() | currency: 'USD' : 'symbol' }}</strong>
+            </span>
+          </div>
+        }
+      } @else {
+        <div class="flex items-center gap-2 text-surface-500">
+          <i class="pi pi-spin pi-spinner text-sm"></i>
+          <span>Cargando información de crédito...</span>
+        </div>
+      }
+    </div>
+
+    <div
       class="rounded-2xl border border-surface-200 bg-surface-0 dark:border-surface-700 dark:bg-surface-800/40"
     >
       <div

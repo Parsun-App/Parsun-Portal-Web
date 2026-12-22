@@ -1,3 +1,13 @@
+export interface PaymentSplit {
+  id?: string;
+  paymentMethodId: string | null;
+  paymentMethodName?: string | null;
+  source: string;
+  amount: number;
+  referenceNumber?: string | null;
+  voucherUrl?: string | null;
+}
+
 export interface PortalPaymentList {
   id: string;
   paymentNumber: string;
@@ -13,6 +23,7 @@ export interface PortalPaymentList {
   createdAt: string;
   voucherUrl: string | null;
   targetInvoiceId: string | null;
+  paymentSplits?: PaymentSplit[];
 }
 
 export interface PortalPaymentDetail {
@@ -30,4 +41,5 @@ export interface PortalPaymentDetail {
   createdAt: string;
   voucherUrl: string | null;
   targetInvoiceId: string | null;
+  paymentSplits?: PaymentSplit[];
 }
