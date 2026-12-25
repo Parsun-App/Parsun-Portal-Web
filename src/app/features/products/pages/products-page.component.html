@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
   <app-page-header
     title="Productos"
-    subtitle="Catálogo de productos disponibles."
+    subtitle="Productos disponibles."
     icon="pi pi-box"
     [color]="colors.products.icon"
     [background]="colors.products.background"
@@ -24,7 +24,7 @@
           [options]="categoryOptions()"
           optionLabel="label"
           optionValue="value"
-          placeholder="Todas las categorías"
+          placeholder="Todos los departamentos"
           class="min-w-0 flex-1"
           class="!h-11"
           [showClear]="true"
@@ -35,7 +35,7 @@
           type="button"
           severity="secondary"
           [outlined]="true"
-          [pTooltip]="isGridView() ? 'Vista lista' : 'Vista catálogo'"
+          [pTooltip]="isGridView() ? 'Vista lista' : 'Vista productos'"
           (click)="toggleView()"
           class="!h-11 !w-11 shrink-0 !rounded-xl !p-0"
         >
@@ -231,7 +231,7 @@
               <th
                 class="text-left px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider"
               >
-                Categoría
+                Departamento
               </th>
               <th
                 class="text-right px-4 py-3 font-medium text-surface-600 dark:text-surface-400 text-xs uppercase tracking-wider"

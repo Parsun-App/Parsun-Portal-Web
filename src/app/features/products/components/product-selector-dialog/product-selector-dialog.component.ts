@@ -98,7 +98,7 @@ export class ProductSelectorDialogComponent {
   readonly searchTerm = signal(this.storedFilters.searchTerm);
   readonly selectedCategory = signal<string | null>(this.storedFilters.categoryId);
   readonly categoryOptions = signal<CategoryOption[]>([
-    { label: 'Todas las categorías', value: null },
+    { label: 'Todos los departamentos', value: null },
   ]);
   readonly page = signal(0);
   readonly pageSize = 10;
@@ -318,7 +318,7 @@ export class ProductSelectorDialogComponent {
 
   private applyCategories(response: { content: PortalProduct[] }): void {
     const seen = new Set<string>();
-    const options: CategoryOption[] = [{ label: 'Todas las categorías', value: null }];
+    const options: CategoryOption[] = [{ label: 'Todos los departamentos', value: null }];
     for (const product of response.content) {
       if (product.categoryId && !seen.has(product.categoryId)) {
         seen.add(product.categoryId);

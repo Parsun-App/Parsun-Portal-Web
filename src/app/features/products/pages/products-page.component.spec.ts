@@ -64,7 +64,7 @@ describe('ProductsPageComponent', () => {
       totalElements: signal(PRODUCTS.length),
       searchTerm: signal(''),
       selectedCategory: signal<string | null>(null),
-      categoryOptions: signal([{ label: 'Todas las categorías', value: null }]),
+      categoryOptions: signal([{ label: 'Todos los departamentos', value: null }]),
       pageSize: signal(20),
       currentPage: signal(0),
       load: vi.fn(),

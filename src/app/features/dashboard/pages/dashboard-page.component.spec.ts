@@ -83,7 +83,9 @@ describe('DashboardPageComponent', () => {
         { provide: ProductsApiService, useValue: { downloadCatalogPdf: vi.fn() } },
         {
           provide: ProductsService,
-          useValue: { categoryOptions: signal([{ label: 'Todas las categorías', value: null }]) },
+          useValue: {
+            categoryOptions: signal([{ label: 'Todos los departamentos', value: null }]),
+          },
         },
       ],
     }).compileComponents();

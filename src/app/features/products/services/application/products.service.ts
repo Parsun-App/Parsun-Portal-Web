@@ -47,7 +47,7 @@ export class ProductsService {
   readonly currentPage = signal(0);
   readonly pageSize = signal(20);
   readonly categoryOptions = signal<CategoryOption[]>([
-    { label: 'Todas las categorías', value: null },
+    { label: 'Todos los departamentos', value: null },
   ]);
 
   private categoriesLoaded = false;
@@ -73,7 +73,7 @@ export class ProductsService {
         tap((response) => {
           if (this.categoriesLoaded) return;
           const seen = new Set<string>();
-          const options: CategoryOption[] = [{ label: 'Todas las categorías', value: null }];
+          const options: CategoryOption[] = [{ label: 'Todos los departamentos', value: null }];
           for (const product of response.content) {
             if (product.categoryId && !seen.has(product.categoryId)) {
               seen.add(product.categoryId);

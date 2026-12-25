@@ -7,6 +7,6 @@ export const PRODUCTS_MESSAGES = {
   catalogDownloadError: {
     severity: 'error' as const,
     summary: 'Error',
-    detail: 'No se pudo generar el catálogo',
+    detail: 'No se pudo generar el listado de productos',
   },
 };

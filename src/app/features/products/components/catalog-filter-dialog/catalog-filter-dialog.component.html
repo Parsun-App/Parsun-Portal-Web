@@ -20,20 +20,22 @@
         <h2 class="truncate text-lg font-semibold text-surface-900 dark:text-surface-100">
           Descargar catálogo
         </h2>
-        <p class="text-xs text-surface-500">Filtra las categorías antes de generar el reporte</p>
+        <p class="text-xs text-surface-500">Filtra las departamentos antes de generar el reporte</p>
       </div>
     </div>
   </ng-template>
 
   <div class="flex flex-col gap-3">
-    <label class="text-sm font-medium text-surface-800 dark:text-surface-100"> Categorías </label>
+    <label class="text-sm font-medium text-surface-800 dark:text-surface-100">
+      Departamentos
+    </label>
     <p-multiselect
       [options]="categories()"
       optionLabel="label"
       optionValue="value"
       [ngModel]="selectedCategoryIds()"
       (ngModelChange)="selectedCategoryIds.set($event ?? [])"
-      placeholder="Todas las categorías"
+      placeholder="Todos los departamentos"
       display="chip"
       [filter]="true"
       filterBy="label"
@@ -43,7 +45,7 @@
       [ngModelOptions]="{ standalone: true }"
     />
     <p class="text-xs text-surface-500">
-      Si no seleccionas ninguna categoría se incluirán todos los productos del catálogo.
+      Si no seleccionas ninguna departamento se incluirán todos los productos del catálogo.
     </p>
   </div>
 

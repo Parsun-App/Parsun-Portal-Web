@@ -19,7 +19,11 @@ const INACTIVE_ACCOUNT_ERROR = 'Account is not active or portal access is disabl
 const INACTIVE_ACCOUNT_MESSAGE =
   'La cuenta no está activa o el acceso al portal está deshabilitado.';
 const NON_UNIQUE_RESULT_ERROR = 'Query did not return a unique result: 2 results were returned';
+const INVALID_CREDENTIALS_ERROR = 'Invalid RIF or password';
+const INVALID_RIF_FORMAT_ERROR =
+  'Invalid RIF format. Expected format: X-XXXXXXXX-X (e.g., J-12345678-9)';
 const INVALID_CREDENTIALS_MESSAGE = 'Los datos introducidos son incorrectos.';
+const INVALID_RIF_FORMAT_MESSAGE = 'El formato del RIF es inválido.';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -143,8 +147,15 @@ export class AuthService {
     if (message.trim().toLowerCase() === INACTIVE_ACCOUNT_ERROR.toLowerCase()) {
       return INACTIVE_ACCOUNT_MESSAGE;
     }
-    if (message.trim().toLowerCase() === NON_UNIQUE_RESULT_ERROR.toLowerCase()) {
+    const normalized = message.trim().toLowerCase();
+    if (
+      normalized === NON_UNIQUE_RESULT_ERROR.toLowerCase() ||
+      normalized === INVALID_CREDENTIALS_ERROR.toLowerCase()
+    ) {
       return INVALID_CREDENTIALS_MESSAGE;
+    }
+    if (normalized === INVALID_RIF_FORMAT_ERROR.toLowerCase()) {
+      return INVALID_RIF_FORMAT_MESSAGE;
     }
     return message;
   }

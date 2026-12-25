@@ -158,7 +158,7 @@ describe('ProductsService', () => {
     apiMock.list.mockReturnValue(of(CATEGORY_PAGE));
     const service = createService();
     expect(service.categoryOptions()).toEqual([
-      { label: 'Todas las categorías', value: null },
+      { label: 'Todos los departamentos', value: null },
       { label: 'Muebles', value: 'c1' },
       { label: 'Iluminación', value: 'c2' },
     ]);

@@ -26,7 +26,7 @@ describe('OrderFormDialogComponent', () => {
       name: 'Producto',
       description: '',
       categoryId: 'c1',
-      categoryName: 'Categoría',
+      categoryName: 'Departamento',
       active: true,
       photo: null,
       price: 10,
@@ -47,6 +47,6 @@ describe('OrderFormDialogComponent', () => {
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
     expect(document.body.querySelector('.portal-form-dialog input[readonly]')).toBeNull();
-    expect(document.body.textContent).toContain('Fijado por catálogo');
+    expect(document.body.textContent).toContain('Fijado por productos');
   });
 });
