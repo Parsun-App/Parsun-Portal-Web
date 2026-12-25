@@ -242,12 +242,6 @@ export class PaymentSplitDialogComponent {
     return Math.max(0, Math.round((this.fullAmount() - usedBalance - othersTotal) * 100) / 100);
   }
 
-  protected onAmountFocus(event: Event): void {
-    const input = event.target as HTMLInputElement | null;
-    if (!input) return;
-    setTimeout(() => input.setSelectionRange(0, 0), 0);
-  }
-
   protected splitExceedsMax(split: MethodSplitDraft): boolean {
     if (this.advanceMode()) return false;
     return split.amount > this.maxSplitAmount(split.key) + 0.005;
