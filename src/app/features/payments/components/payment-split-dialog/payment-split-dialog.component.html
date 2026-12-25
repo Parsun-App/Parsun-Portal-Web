@@ -202,14 +202,10 @@
     } @else {
       <div class="flex flex-col gap-3">
         <div>
-          <p class="text-sm font-semibold text-surface-800 dark:text-surface-100">
-            Formas de pago
-          </p>
+          <p class="text-sm font-semibold text-surface-800 dark:text-surface-100">Formas de pago</p>
           <p class="text-xs text-surface-500">
             Total a pagar:
-            {{
-              (advanceMode() ? totalPayment() : remainingBalance()) | currency: 'USD' : 'symbol'
-            }}
+            {{ (advanceMode() ? totalPayment() : remainingBalance()) | currency: 'USD' : 'symbol' }}
           </p>
         </div>
 
