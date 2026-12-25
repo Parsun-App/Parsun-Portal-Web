@@ -86,7 +86,11 @@ export class PaymentsApiService {
     page: number = 0,
     size: number = 10,
   ): Observable<PagedResponse<PortalPaymentList>> {
-    let httpParams = new HttpParams().set('page', page).set('size', size);
+    let httpParams = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('orderBy', 'createdAt')
+      .set('orderDir', 'desc');
     if (params?.search) httpParams = httpParams.set('search', params.search);
     if (params?.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
     if (params?.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);

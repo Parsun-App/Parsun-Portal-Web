@@ -118,6 +118,29 @@ describe('PaymentsApiService', () => {
     });
   });
 
+  describe('list', () => {
+    it('should request the latest registered payments first', () => {
+      service.list().subscribe();
+
+      const req = httpMock.expectOne(
+        (r) => r.url === `${portalBaseUrl}/payments` && r.params.get('orderBy') === 'createdAt',
+      );
+      expect(req.request.params.get('orderDir')).toBe('desc');
+      expect(req.request.params.get('page')).toBe('0');
+      expect(req.request.params.get('size')).toBe('10');
+      req.flush({
+        content: [],
+        totalElements: 0,
+        totalPages: 0,
+        size: 10,
+        number: 0,
+        first: true,
+        last: true,
+        empty: true,
+      });
+    });
+  });
+
   describe('checkPendingPayment', () => {
     it('should query pending-check without an invoiceId param when none is given', () => {
       service.checkPendingPayment().subscribe();
