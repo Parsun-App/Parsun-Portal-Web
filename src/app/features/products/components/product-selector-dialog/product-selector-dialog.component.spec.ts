@@ -82,7 +82,7 @@ describe('ProductSelectorDialogComponent', () => {
     expect(productsApiMock.list).toHaveBeenCalledWith(undefined, undefined, 0, 10);
     expect(component.products()).toEqual(PRODUCTS);
     expect(component.categoryOptions().map((option) => option.label)).toEqual([
-      'Todas las categorías',
+      'Todos los departamentos',
       'Muebles',
       'Oficina',
     ]);

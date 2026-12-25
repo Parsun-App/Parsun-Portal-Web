@@ -148,8 +148,8 @@ export class DashboardPageComponent implements OnInit {
 
   readonly quickActions: QuickAction[] = [
     {
-      label: 'Descargar Catálogo',
-      desc: 'Catálogo en PDF',
+      label: 'Descargar Productos',
+      desc: 'Productos en PDF',
       icon: 'pi pi-download',
       bg: PORTAL_MODULE_COLORS.products.background,
       color: PORTAL_MODULE_COLORS.products.icon,

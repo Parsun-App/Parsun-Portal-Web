@@ -65,4 +65,30 @@ describe('AuthService', () => {
 
     expect(service.error()).toBe('Los datos introducidos son incorrectos.');
   });
+
+  it('should translate invalid credentials errors to Spanish', async () => {
+    authApiMock.login.mockReturnValue(
+      throwError(() => ({
+        error: { message: 'Invalid RIF or password' },
+      })),
+    );
+
+    await service.login('J-123', 'password');
+
+    expect(service.error()).toBe('Los datos introducidos son incorrectos.');
+  });
+
+  it('should translate invalid RIF format errors to Spanish', async () => {
+    authApiMock.login.mockReturnValue(
+      throwError(() => ({
+        error: {
+          message: 'Invalid RIF format. Expected format: X-XXXXXXXX-X (e.g., J-12345678-9)',
+        },
+      })),
+    );
+
+    await service.login('J-123', 'password');
+
+    expect(service.error()).toBe('El formato del RIF es inválido.');
+  });
 });

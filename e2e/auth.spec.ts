@@ -78,7 +78,7 @@ test.describe('Customer portal authentication entry point', () => {
     await page.getByRole('button', { name: 'Iniciar Sesión' }).click();
 
     await expect(page).toHaveURL(/\/auth\/login$/);
-    await expect(page.getByText('Invalid RIF or password')).toBeVisible();
+    await expect(page.getByText('Los datos introducidos son incorrectos.')).toBeVisible();
     await expect(page.evaluate(() => localStorage.getItem('accessToken'))).resolves.toBeNull();
   });
 });
