@@ -122,26 +122,48 @@ describe('PaymentSplitDialogComponent', () => {
     expect(component.valid()).toBe(true);
   });
 
-  it('caps each payment method to the remaining amount', () => {
+  it('keeps over-limit amounts and blocks submission instead of auto-correcting', () => {
     const component = fixture.componentInstance as unknown as {
       addMethodSplit: () => void;
       updateSplitField: (
         key: number,
         patch: { amount?: number; reference?: string; paymentMethodId?: string | null },
       ) => void;
-      methodSplits: () => Array<{ key: number; amount: number }>;
+      methodSplits: () => Array<{
+        key: number;
+        amount: number;
+        paymentMethodId: string | null;
+        reference: string;
+      }>;
       maxSplitAmount: (key: number) => number;
+      splitExceedsMax: (split: { key: number; amount: number }) => boolean;
+      missingRequirements: () => string[];
+      valid: () => boolean;
     };
     fixture.componentRef.setInput('fullAmount', 120);
     fixture.componentRef.setInput('availableBalance', 0);
     fixture.detectChanges();
-    component.updateSplitField(1, { amount: 100, reference: 'REF-1' });
+    component.updateSplitField(1, {
+      amount: 100,
+      paymentMethodId: 'm1',
+      reference: 'REF-1',
+    });
     component.addMethodSplit();
     expect(component.maxSplitAmount(2)).toBe(20);
-    component.updateSplitField(2, { amount: 50, reference: 'REF-2' });
-    expect(component.methodSplits().find((split) => split.key === 2)?.amount).toBe(20);
+    component.updateSplitField(2, {
+      amount: 50,
+      paymentMethodId: 'm1',
+      reference: 'REF-2',
+    });
+    const secondSplit = component.methodSplits().find((split) => split.key === 2)!;
+    expect(secondSplit.amount).toBe(50);
+    expect(component.splitExceedsMax(secondSplit)).toBe(true);
+    expect(component.valid()).toBe(false);
+    expect(component.missingRequirements()).toContain(
+      'El monto no puede superar el saldo pendiente',
+    );
     component.updateSplitField(1, { amount: 130, reference: 'REF-1' });
-    expect(component.methodSplits().find((split) => split.key === 1)?.amount).toBe(100);
+    expect(component.methodSplits().find((split) => split.key === 1)?.amount).toBe(130);
   });
 
   it('keeps independent rows after clearing and recreating payment methods', () => {
